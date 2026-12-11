@@ -12,7 +12,7 @@ const base = `http://localhost:${port}`;
 
 const sitemap = await readFile(new URL('../dist/sitemap-0.xml', import.meta.url), 'utf8');
 const paths = [...sitemap.matchAll(/<loc>https:\/\/ga2\.io([^<]*)<\/loc>/g)].map((m) => m[1]);
-paths.push('/404.html', '/search/?q=astro');
+paths.push('/404.html');
 
 const browser = await chromium.launch(
   process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {},
@@ -29,7 +29,6 @@ for (const scheme of ['light', 'dark']) {
     });
     page.on('pageerror', (err) => problems.push(`pageerror: ${err.message}`));
     await page.goto(base + path, { waitUntil: 'networkidle' });
-    if (path.includes('?q=')) await page.waitForSelector('#search-results li', { timeout: 5000 }).catch(() => problems.push('search returned no results'));
 
     const { violations } = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
@@ -37,6 +36,9 @@ for (const scheme of ['light', 'dark']) {
     for (const v of violations) {
       problems.push(`axe ${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`);
     }
+    // The site runs no JavaScript: only JSON-LD data blocks are allowed.
+    const scripts = await page.locator('script:not([type="application/ld+json"])').count();
+    if (scripts) problems.push(`found ${scripts} executable <script> element(s)`);
     const h1s = await page.locator('h1').count();
     if (h1s !== 1) problems.push(`expected one h1, found ${h1s}`);
 

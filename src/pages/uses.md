@@ -27,7 +27,7 @@ updated: 2026-12-11
 
 ## This site
 
-- [Astro](https://astro.build/), Markdown in git, no client-side JavaScript on most pages
+- [Astro](https://astro.build/), Markdown in git, no client-side JavaScript
 - Static files on DreamHost, deployed by GitHub Actions over SSH
-- [Pagefind](https://pagefind.app/) for search, built at deploy time
+- A one-page [archive](/archive/) instead of a search script
 - No cookies and no third-party scripts

@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build && pagefind --site dist",
+    "build": "astro check && astro build",
     "preview": "astro preview",
     "check": "astro check",
     "test:a11y": "node scripts/a11y.mjs"
@@ -24,7 +24,6 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "pagefind": "^1.6.0",
     "playwright": "^1.66.0"
   }
 }

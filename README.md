@@ -1,7 +1,7 @@
 # ga2.io
 
 Technical projects, build notes and security research by Greg Tew. A static
-[Astro](https://astro.build/) site: Markdown in git, no JavaScript on most pages,
+[Astro](https://astro.build/) site: Markdown in git, no JavaScript at all,
 strict security headers, no cookies or trackers.
 
 ga2.io is one of three independent sites. [gregtew.com](https://gregtew.com/) is the
@@ -15,7 +15,7 @@ Needs Node 22.
 ```sh
 npm ci
 npm run dev        # http://localhost:4321
-npm run build      # type-check, build to dist/, build the Pagefind search index
+npm run build      # type-check and build to dist/
 npm run test:a11y  # axe-core + CSP checks on every built page (after a build)
 ```
 

@@ -20,6 +20,6 @@ has exactly one home.
 
 ## How it's built
 
-It's an [Astro](https://astro.build/) site that ships no JavaScript on most pages, served as
+It's an [Astro](https://astro.build/) site that ships no JavaScript at all, served as
 static files with strict security headers. There are no cookies and no trackers. The details are
 on the [project page](/projects/ga2-io/).

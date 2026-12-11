@@ -7,7 +7,7 @@
         "http://localhost/notes/",
         "http://localhost/notes/hello-ga2-io/",
         "http://localhost/projects/ga2-io/",
-        "http://localhost/search/"
+        "http://localhost/archive/"
       ],
       "numberOfRuns": 1,
       "settings": {

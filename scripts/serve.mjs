@@ -18,10 +18,8 @@ const types = {
   '.wasm': 'application/wasm',
 };
 
-// The first CSP in .htaccess is the site-wide one; the second applies to
-// /search/ and /pagefind/ only.
 const htaccess = await readFile(new URL('../public/.htaccess', import.meta.url), 'utf8');
-const [csp, searchCsp] = [...htaccess.matchAll(/Content-Security-Policy "([^"]+)"/g)].map((m) => m[1]);
+const csp = htaccess.match(/Content-Security-Policy "([^"]+)"/)[1];
 
 export function serve(port = 4321) {
   const server = createServer(async (req, res) => {
@@ -34,7 +32,7 @@ export function serve(port = 4321) {
       const body = await readFile(file);
       res.writeHead(200, {
         'Content-Type': types[extname(file)] ?? 'application/octet-stream',
-        'Content-Security-Policy': /^\/(search|pagefind)\//.test(path) ? searchCsp : csp,
+        'Content-Security-Policy': csp,
       });
       res.end(body);
     } catch {
