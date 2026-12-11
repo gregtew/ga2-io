@@ -36,9 +36,46 @@ function h(string $s): string
     return htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8');
 }
 
+// UTF-8 helpers. They use mbstring when it is loaded (DreamHost has it) and
+// fall back to PCRE otherwise, e.g. a fresh Windows PHP with no php.ini.
+define('HAS_MB', \function_exists('mb_strtolower'));
+
 function lower(string $s): string
 {
-    return mb_strtolower($s, 'UTF-8');
+    return HAS_MB ? mb_strtolower($s, 'UTF-8') : strtolower($s);
+}
+
+function u_valid(string $s): bool
+{
+    return HAS_MB ? mb_check_encoding($s, 'UTF-8') : preg_match('//u', $s) === 1;
+}
+
+/** @return string[] the characters of $s */
+function u_chars(string $s): array
+{
+    return preg_split('//u', $s, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+}
+
+function u_len(string $s): int
+{
+    return HAS_MB ? mb_strlen($s, 'UTF-8') : count(u_chars($s));
+}
+
+function u_sub(string $s, int $start, int $length): string
+{
+    return HAS_MB ? mb_substr($s, $start, $length, 'UTF-8')
+        : implode('', array_slice(u_chars($s), $start, $length));
+}
+
+/** Character offset of $needle in $hay, or null. */
+function u_pos(string $hay, string $needle): ?int
+{
+    if (HAS_MB) {
+        $p = mb_strpos($hay, $needle, 0, 'UTF-8');
+        return $p === false ? null : $p;
+    }
+    $p = strpos($hay, $needle);
+    return $p === false ? null : u_len(substr($hay, 0, $p));
 }
 
 /** Wrap each term in <mark>, escaping everything else. */
@@ -65,29 +102,29 @@ function excerpt(string $text, array $terms): string
     $hay = lower($text);
     $at = null;
     foreach ($terms as $t) {
-        $p = mb_strpos($hay, $t, 0, 'UTF-8');
-        if ($p !== false && ($at === null || $p < $at)) {
+        $p = u_pos($hay, $t);
+        if ($p !== null && ($at === null || $p < $at)) {
             $at = $p;
         }
     }
     $start = $at === null ? 0 : max(0, $at - intdiv(EXCERPT, 3));
-    $snippet = mb_substr($text, $start, EXCERPT, 'UTF-8');
-    return ($start > 0 ? '…' : '') . $snippet . ($start + EXCERPT < mb_strlen($text, 'UTF-8') ? '…' : '');
+    $snippet = u_sub($text, $start, EXCERPT);
+    return ($start > 0 ? '…' : '') . $snippet . ($start + EXCERPT < u_len($text) ? '…' : '');
 }
 
 // --- Query -----------------------------------------------------------------
 $raw = $_GET['q'] ?? '';
 $query = is_string($raw) ? $raw : '';
-if (!mb_check_encoding($query, 'UTF-8')) {
+if (!u_valid($query)) {
     $query = '';
 }
 $query = trim(preg_replace('/\s+/u', ' ', $query) ?? '');
-$query = mb_substr($query, 0, MAX_QUERY, 'UTF-8');
+$query = u_sub($query, 0, MAX_QUERY);
 
 $terms = [];
 foreach (explode(' ', lower($query)) as $t) {
     $t = trim($t, "\"'.,;:!?()[]{}");
-    if (mb_strlen($t, 'UTF-8') >= 2 && !in_array($t, $terms, true)) {
+    if (u_len($t) >= 2 && !in_array($t, $terms, true)) {
         $terms[] = $t;
     }
 }

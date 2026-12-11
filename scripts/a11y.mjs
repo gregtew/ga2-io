@@ -51,6 +51,14 @@ if (hasPhp) {
     if (!ok) failures++;
     console.log(`${ok ? '✓' : '✗'} search ${JSON.stringify(q)}${ok ? '' : ` (status ${res.status}, expected "${expect}")`}`);
   }
+  // Also without php.ini (no mbstring), as on a fresh Windows PHP install.
+  const bare = spawn('php', ['-n', '-S', `127.0.0.1:${phpPort + 1}`, '-t', 'dist'], { stdio: 'ignore' });
+  await new Promise((r) => setTimeout(r, 500));
+  const bareHtml = await (await fetch(`http://127.0.0.1:${phpPort + 1}/search/?q=security`)).text();
+  bare.kill();
+  const bareOk = /\d+ results? for/.test(bareHtml);
+  if (!bareOk) failures++;
+  console.log(`${bareOk ? '✓' : '✗'} search works without mbstring (php -n)`);
   paths.push(`http://127.0.0.1:${phpPort}/search/?q=astro`, `http://127.0.0.1:${phpPort}/search/`);
 }
 

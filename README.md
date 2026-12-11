@@ -39,6 +39,9 @@ npm run build
 php -S localhost:8000 -t dist   # then open http://localhost:8000/search/?q=astro
 ```
 
+Search only works on that PHP server (port 8000), not on `npm run dev` or `npm run preview`.
+On Windows: `winget install PHP.PHP.8.4`, then open a new terminal so `php` is on the PATH.
+
 ## Write
 
 | What | Where | Notes |
