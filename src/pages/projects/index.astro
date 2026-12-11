@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getProjects } from '../../lib/content';
+
+const projects = await getProjects();
+---
+
+<Base title="Projects" description="Side projects by Greg Tew: the problem, the approach, the stack, and what went wrong.">
+  <div class="container">
+    <h1>Projects</h1>
+    <p class="lede">
+      One page per project: the problem, the approach, the stack, what went wrong, and links to the
+      code and demo.
+    </p>
+    <div class="grid">
+      {projects.map((p) => <ProjectCard project={p} />)}
+    </div>
+  </div>
+</Base>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+  }
+</style>

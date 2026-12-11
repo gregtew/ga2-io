@@ -1,0 +1,94 @@
+---
+import Base from '../../layouts/Base.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
+import { getSecurityEntries } from '../../lib/content';
+
+const entries = (await getSecurityEntries()).filter((e) => e.data.kind !== 'policy');
+const labels = { research: 'Research', lab: 'Home lab', policy: 'Policy' } as const;
+---
+
+<Base title="Security" description="Security research write-ups, home-lab architecture and a vulnerability disclosure policy.">
+  <div class="container">
+    <h1>Security</h1>
+    <p class="lede">
+      Research write-ups, home-lab architecture, and how to report a problem with anything I run.
+    </p>
+
+    <aside class="rules" aria-labelledby="rules-title">
+      <h2 id="rules-title">House rules for this section</h2>
+      <ul>
+        <li>
+          Vulnerability write-ups go up only after the vendor has shipped a fix or the disclosure
+          window I gave them has passed.
+        </li>
+        <li>CTF solutions go up after the event closes.</li>
+        <li>
+          Offensive tooling and lab infrastructure run in a separate account from this website, so
+          a compromised lab never reaches it.
+        </li>
+      </ul>
+      <p>Found something in one of my sites or projects? See the <a href="/security/disclosure/">disclosure policy</a>.</p>
+    </aside>
+
+    <h2>Write-ups</h2>
+    {
+      entries.length === 0 ? (
+        <p>Nothing published yet.</p>
+      ) : (
+        <ul class="entries">
+          {entries.map((e) => (
+            <li>
+              <p class="meta">
+                <FormattedDate date={e.data.published} /> · {labels[e.data.kind]}
+                {e.data.disclosure?.cve && <span> · {e.data.disclosure.cve}</span>}
+              </p>
+              <h3>
+                <a href={`/security/${e.id}/`}>{e.data.title}</a>
+              </h3>
+              <p class="desc">{e.data.description}</p>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</Base>
+
+<style>
+  .rules {
+    border: 1px solid var(--rule-soft);
+    border-left: 3px solid var(--accent);
+    background: var(--bg-raised);
+    border-radius: var(--radius);
+    padding: var(--space-3) var(--space-4);
+    max-width: var(--measure);
+    margin: var(--space-4) 0;
+  }
+  .rules h2 {
+    margin-top: var(--space-2);
+    font-size: 1.1rem;
+  }
+  .rules p {
+    margin: 0;
+  }
+  .entries {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+  }
+  .entries h3 {
+    margin: 0 0 var(--space-1);
+    font-size: 1.15rem;
+  }
+  .meta {
+    margin: 0 0 var(--space-1);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .desc {
+    margin: 0;
+    color: var(--muted);
+  }
+</style>

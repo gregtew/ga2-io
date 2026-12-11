@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import NoteList from '../components/NoteList.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { getNotes, getProjects } from '../lib/content';
+import { SITE } from '../site';
+
+const notes = (await getNotes()).slice(0, 5);
+const projects = (await getProjects()).filter((p) => p.data.featured).slice(0, 4);
+---
+
+<Base title={SITE.name}>
+  <div class="container">
+    <section class="intro" aria-labelledby="intro-title">
+      <p class="eyebrow">Portfolio &amp; lab notebook</p>
+      <h1 id="intro-title">Things I build, break and write down.</h1>
+      <p class="lede">
+        I'm Greg Tew, an engineer in Des Moines. This is where my side projects, build logs, CTF
+        solutions and security research live, with the parts that went wrong left in.
+      </p>
+    </section>
+
+    <section aria-labelledby="projects-title">
+      <div class="section-head">
+        <h2 id="projects-title">Projects</h2>
+        <a href="/projects/">All projects</a>
+      </div>
+      <div class="grid">
+        {projects.map((p) => <ProjectCard project={p} />)}
+      </div>
+    </section>
+
+    <section aria-labelledby="notes-title">
+      <div class="section-head">
+        <h2 id="notes-title">Latest notes</h2>
+        <a href="/notes/">All notes</a>
+      </div>
+      <NoteList notes={notes} />
+    </section>
+  </div>
+</Base>
+
+<style>
+  .intro {
+    padding-block: var(--space-4) var(--space-5);
+  }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    border-bottom: 1px solid var(--rule-soft);
+    margin: var(--space-5) 0 var(--space-4);
+  }
+  .section-head h2 {
+    margin: 0 0 var(--space-2);
+  }
+  .section-head a {
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-3);
+  }
+</style>

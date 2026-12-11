@@ -1,0 +1,59 @@
+---
+import { SITE } from '../site';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container cols">
+    <div>
+      <p class="who">
+        ga2.io is the technical side of <a href={SITE.links.hub}>Greg Tew</a>. Small business work
+        lives at <a href={SITE.links.business}>Magic Beard Creative</a>.
+      </p>
+      <p class="fine">© {year} Greg Tew. Content in plain Markdown; no cookies, no trackers.</p>
+    </div>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href={SITE.links.hub}>gregtew.com</a></li>
+        <li><a href={SITE.links.github}>GitHub</a></li>
+        <li><a href="/notes/rss.xml">RSS</a></li>
+        <li><a href="/security/disclosure/">Disclosure policy</a></li>
+        <li><a href="/accessibility/">Accessibility</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--space-6);
+    border-top: 1px solid var(--rule-soft);
+    padding-block: var(--space-4) var(--space-5);
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  .cols {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+  .who {
+    max-width: 44ch;
+  }
+  .fine {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-1);
+  }
+  a {
+    display: inline-block;
+    min-height: 24px;
+  }
+</style>
