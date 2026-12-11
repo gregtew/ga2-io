@@ -1,11 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import FormattedDate from '../components/FormattedDate.astro';
+import SearchForm from '../components/SearchForm.astro';
 import { getNotes, getProjects, getSecurityEntries } from '../lib/content';
 
 // Every entry on the site on one static page, newest first, grouped by year.
-// No JavaScript: the browser's find-in-page searches it, and the form below
-// hands a query to DuckDuckGo limited to ga2.io (nothing is sent until submit).
+// No JavaScript: the form submits to /search/ (public/search/index.php).
 type Item = { href: string; title: string; description: string; date: Date; kind: string };
 
 const items: Item[] = [
@@ -38,20 +38,9 @@ const years = [...new Set(items.map((i) => i.date.getUTCFullYear()))];
 <Base title="Archive" description="Every project, note and security write-up on ga2.io, newest first.">
   <div class="container">
     <h1>Archive</h1>
-    <p class="lede">
-      Everything on ga2.io on one page, newest first. Use your browser's find (Ctrl+F or ⌘F) to
-      search it.
-    </p>
+    <p class="lede">Everything on ga2.io, newest first.</p>
 
-    <form class="search" role="search" action="https://duckduckgo.com/" method="get">
-      <label for="q">Or search the full text with DuckDuckGo</label>
-      <input type="hidden" name="sites" value="ga2.io" />
-      <div class="row">
-        <input id="q" name="q" type="search" autocomplete="off" required />
-        <button type="submit">Search</button>
-      </div>
-      <p class="hint">Opens DuckDuckGo, limited to ga2.io. This site runs no scripts.</p>
-    </form>
+    <SearchForm />
 
     {
       years.map((year) => (
@@ -77,43 +66,6 @@ const years = [...new Set(items.map((i) => i.date.getUTCFullYear()))];
 </Base>
 
 <style>
-  .search {
-    max-width: var(--measure);
-    margin: var(--space-4) 0 var(--space-5);
-  }
-  label {
-    display: block;
-    margin-bottom: var(--space-2);
-  }
-  .row {
-    display: flex;
-    gap: var(--space-2);
-  }
-  input,
-  button {
-    font: inherit;
-    min-height: 44px;
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--rule);
-    border-radius: var(--radius);
-    background: var(--bg-raised);
-    color: var(--fg);
-  }
-  input {
-    flex: 1;
-    min-width: 0;
-  }
-  button {
-    background: var(--fg);
-    color: var(--bg);
-    cursor: pointer;
-  }
-  .hint {
-    margin-top: var(--space-2);
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    color: var(--muted);
-  }
   .entries {
     list-style: none;
     padding: 0;

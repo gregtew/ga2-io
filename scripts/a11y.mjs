@@ -4,6 +4,7 @@
 import { chromium } from 'playwright';
 import { AxeBuilder } from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
+import { spawn, spawnSync } from 'node:child_process';
 import { serve } from './serve.mjs';
 
 const port = 4322;
@@ -14,10 +15,44 @@ const sitemap = await readFile(new URL('../dist/sitemap-0.xml', import.meta.url)
 const paths = [...sitemap.matchAll(/<loc>https:\/\/ga2\.io([^<]*)<\/loc>/g)].map((m) => m[1]);
 paths.push('/404.html');
 
+// /search/ is PHP (as on DreamHost), so it is checked through PHP's built-in
+// server. CI sets REQUIRE_PHP=1 so a missing PHP fails instead of skipping.
+const phpPort = 4323;
+const hasPhp = spawnSync('php', ['-v']).status === 0;
+let php;
+const searchChecks = [
+  // [query, text the page must contain]
+  ['astro', 'result'],
+  ['disclosure policy', 'href="/security/disclosure/"'],
+  ['zzzznotaword', 'Nothing matched'],
+  ['<script>alert(1)</script>', '&lt;script&gt;'],
+  ['"><img src=x onerror=alert(1)>', '&quot;&gt;&lt;img'],
+];
+if (hasPhp) {
+  php = spawn('php', ['-S', `127.0.0.1:${phpPort}`, '-t', 'dist'], { stdio: 'ignore' });
+  await new Promise((r) => setTimeout(r, 500));
+} else if (process.env.REQUIRE_PHP) {
+  console.error('PHP is required to check /search/ but was not found.');
+  process.exit(1);
+} else {
+  console.warn('! PHP not found: skipping /search/ checks.');
+}
+
 const browser = await chromium.launch(
   process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {},
 );
 let failures = 0;
+
+if (hasPhp) {
+  for (const [q, expect] of searchChecks) {
+    const res = await fetch(`http://127.0.0.1:${phpPort}/search/?q=${encodeURIComponent(q)}`);
+    const html = await res.text();
+    const ok = res.status === 200 && html.includes(expect) && !/<script(?![^>]*application\/ld\+json)/i.test(html) && !html.includes('<img src=x');
+    if (!ok) failures++;
+    console.log(`${ok ? '✓' : '✗'} search ${JSON.stringify(q)}${ok ? '' : ` (status ${res.status}, expected "${expect}")`}`);
+  }
+  paths.push(`http://127.0.0.1:${phpPort}/search/?q=astro`, `http://127.0.0.1:${phpPort}/search/`);
+}
 
 for (const scheme of ['light', 'dark']) {
   const context = await browser.newContext({ colorScheme: scheme });
@@ -28,7 +63,7 @@ for (const scheme of ['light', 'dark']) {
       if (msg.type() === 'error') problems.push(`console: ${msg.text()}`);
     });
     page.on('pageerror', (err) => problems.push(`pageerror: ${err.message}`));
-    await page.goto(base + path, { waitUntil: 'networkidle' });
+    await page.goto(path.startsWith('http') ? path : base + path, { waitUntil: 'networkidle' });
 
     const { violations } = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
@@ -56,6 +91,7 @@ for (const scheme of ['light', 'dark']) {
 
 await browser.close();
 server.close();
+php?.kill();
 if (failures) {
   console.error(`\n${failures} problem(s) found.`);
   process.exit(1);

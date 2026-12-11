@@ -21,6 +21,23 @@ npm run test:a11y  # axe-core + CSP checks on every built page (after a build)
 
 `npm run test:a11y` serves `dist/` with the same Content-Security-Policy as
 `public/.htaccess`, so anything the production CSP would block fails here first.
+It also tests search through PHP, including hostile queries.
+
+### How search works (no JavaScript)
+
+1. At build time, `src/pages/search/index.json.ts` writes `dist/search/index.json`:
+   every note, project, security entry and Markdown page as plain text.
+2. The build also writes the results page shell, `dist/search/template/index.html`,
+   from `src/pages/search/template.astro`, with two markers in it.
+3. On DreamHost, `GET /search/?q=…` runs `public/search/index.php`. It scores pages
+   (title matches count most), escapes everything, and fills the markers.
+
+`npm run dev` can't run PHP, so to try search locally:
+
+```sh
+npm run build
+php -S localhost:8000 -t dist   # then open http://localhost:8000/search/?q=astro
+```
 
 ## Write
 

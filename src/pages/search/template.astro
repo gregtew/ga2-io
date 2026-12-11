@@ -1,0 +1,49 @@
+---
+// The page shell for search results. The build writes it to
+// dist/search/template/index.html; public/search/index.php fills in the
+// two markers below for each request. It is never linked or indexed.
+import Base from '../../layouts/Base.astro';
+import SearchForm from '../../components/SearchForm.astro';
+---
+
+<Base title="Search" description="Search projects, notes and security write-ups on ga2.io." canonical="https://ga2.io/search/" noindex>
+  <div class="container">
+    <h1>Search</h1>
+    <SearchForm value="%%QUERY%%" />
+    <Fragment set:html="<!--%%RESULTS%%-->" />
+  </div>
+</Base>
+
+<style is:global>
+  .search-status {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin: var(--space-4) 0 var(--space-4);
+  }
+  .search-results {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+    max-width: var(--measure);
+  }
+  .search-results a {
+    font-weight: 600;
+    font-size: 1.1rem;
+  }
+  .search-results .meta {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .search-results .excerpt {
+    margin: var(--space-1) 0 0;
+    color: var(--muted);
+  }
+  .search-results mark {
+    background: var(--accent-soft);
+    color: var(--fg);
+  }
+</style>

@@ -29,5 +29,5 @@ updated: 2026-12-11
 
 - [Astro](https://astro.build/), Markdown in git, no client-side JavaScript
 - Static files on DreamHost, deployed by GitHub Actions over SSH
-- A one-page [archive](/archive/) instead of a search script
+- Search runs on the server: a small PHP script reads an index the build makes from the Markdown
 - No cookies and no third-party scripts

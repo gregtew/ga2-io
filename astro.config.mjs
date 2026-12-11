@@ -24,5 +24,5 @@ export default defineConfig({
     // attributes, which the Content-Security-Policy (style-src 'self') blocks.
     syntaxHighlight: 'prism',
   },
-  integrations: [mdx(), sitemap()],
+  integrations: [mdx(), sitemap({ filter: (page) => !page.includes('/search/') })],
 });
