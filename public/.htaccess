@@ -1,0 +1,64 @@
+# ga2.io on DreamHost (Apache). Security headers, redirects and caching.
+# Target: A+ on the Mozilla HTTP Observatory and an HSTS preload entry.
+
+Options -Indexes -MultiViews
+# /search/ is served by search/index.php; everything else is static HTML.
+DirectoryIndex index.html index.php
+ErrorDocument 404 /404.html
+AddDefaultCharset utf-8
+AddType application/rss+xml .xml
+AddType text/plain .txt
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # HTTPS only.
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://ga2.io%{REQUEST_URI} [R=301,L]
+
+  # www to apex.
+  RewriteCond %{HTTP_HOST} ^www\.ga2\.io$ [NC]
+  RewriteRule ^ https://ga2.io%{REQUEST_URI} [R=301,L]
+
+  # Add the trailing slash to directory-style URLs (/notes -> /notes/).
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_URI} !\.[a-zA-Z0-9]{1,5}$
+  RewriteCond %{REQUEST_URI} !/$
+  RewriteRule ^(.*)$ https://ga2.io/$1/ [R=301,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  # The site runs no JavaScript, so scripts are refused outright. Styles come
+  # only from same-origin files (no 'unsafe-inline'). The search form submits
+  # to /search/ on this site.
+  Header always set Content-Security-Policy "default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+  Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Cross-Origin-Resource-Policy "same-origin"
+  Header always set X-Frame-Options "DENY"
+  Header always unset X-Powered-By
+  Header unset ETag
+
+  # Hashed build assets never change: cache for a year.
+  <If "%{REQUEST_URI} =~ m#^/_astro/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+  # HTML and feeds: always revalidate so deploys show at once.
+  <FilesMatch "\.(html|xml|txt|json)$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+</IfModule>
+FileETag None
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/javascript application/json application/rss+xml image/svg+xml
+</IfModule>
+
+# The search shell and index are inputs for search/index.php, not pages.
+<IfModule mod_rewrite.c>
+  RewriteRule ^search/template/ - [F,L]
+</IfModule>

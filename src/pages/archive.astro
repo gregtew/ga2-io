@@ -1,0 +1,90 @@
+---
+import Base from '../layouts/Base.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import SearchForm from '../components/SearchForm.astro';
+import { getNotes, getProjects, getSecurityEntries } from '../lib/content';
+
+// Every entry on the site on one static page, newest first, grouped by year.
+// No JavaScript: the form submits to /search/ (public/search/index.php).
+type Item = { href: string; title: string; description: string; date: Date; kind: string };
+
+const items: Item[] = [
+  ...(await getNotes()).map((e) => ({
+    href: `/notes/${e.id}/`,
+    title: e.data.title,
+    description: e.data.description,
+    date: e.data.published,
+    kind: 'Note',
+  })),
+  ...(await getProjects()).map((e) => ({
+    href: `/projects/${e.id}/`,
+    title: e.data.title,
+    description: e.data.description,
+    date: e.data.started,
+    kind: 'Project',
+  })),
+  ...(await getSecurityEntries()).map((e) => ({
+    href: `/security/${e.id}/`,
+    title: e.data.title,
+    description: e.data.description,
+    date: e.data.published,
+    kind: 'Security',
+  })),
+].sort((a, b) => b.date.valueOf() - a.date.valueOf());
+
+const years = [...new Set(items.map((i) => i.date.getUTCFullYear()))];
+---
+
+<Base title="Archive" description="Every project, note and security write-up on ga2.io, newest first.">
+  <div class="container">
+    <h1>Archive</h1>
+    <p class="lede">Everything on ga2.io, newest first.</p>
+
+    <SearchForm />
+
+    {
+      years.map((year) => (
+        <section aria-labelledby={`y${year}`}>
+          <h2 id={`y${year}`}>{year}</h2>
+          <ol class="entries">
+            {items
+              .filter((i) => i.date.getUTCFullYear() === year)
+              .map((i) => (
+                <li>
+                  <p class="meta">
+                    <FormattedDate date={i.date} /> · {i.kind}
+                  </p>
+                  <a href={i.href}>{i.title}</a>
+                  <p class="desc">{i.description}</p>
+                </li>
+              ))}
+          </ol>
+        </section>
+      ))
+    }
+  </div>
+</Base>
+
+<style>
+  .entries {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+    max-width: var(--measure);
+  }
+  .entries a {
+    font-weight: 600;
+    font-size: 1.1rem;
+  }
+  .meta {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .desc {
+    margin: var(--space-1) 0 0;
+    color: var(--muted);
+  }
+</style>

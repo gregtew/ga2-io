@@ -1,0 +1,48 @@
+---
+interface Props {
+  value?: string;
+}
+const { value } = Astro.props;
+---
+
+<form class="search" role="search" action="/search/" method="get">
+  <label for="q">Search projects, notes and write-ups</label>
+  <div class="row">
+    <input id="q" name="q" type="search" maxlength="100" required autocomplete="off" value={value} />
+    <button type="submit">Search</button>
+  </div>
+</form>
+
+<style>
+  .search {
+    max-width: var(--measure);
+    margin: var(--space-4) 0;
+  }
+  label {
+    display: block;
+    margin-bottom: var(--space-2);
+  }
+  .row {
+    display: flex;
+    gap: var(--space-2);
+  }
+  input,
+  button {
+    font: inherit;
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+    color: var(--fg);
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+  }
+  button {
+    background: var(--fg);
+    color: var(--bg);
+    cursor: pointer;
+  }
+</style>

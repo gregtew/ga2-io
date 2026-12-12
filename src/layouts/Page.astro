@@ -1,0 +1,29 @@
+---
+// Layout for plain Markdown pages in src/pages (Uses, Accessibility, ...).
+import Base from './Base.astro';
+
+interface Props {
+  frontmatter: { title: string; description?: string; updated?: string };
+}
+const { frontmatter } = Astro.props;
+---
+
+<Base title={frontmatter.title} description={frontmatter.description}>
+  <article class="container">
+    <h1>{frontmatter.title}</h1>
+    {frontmatter.description && <p class="lede">{frontmatter.description}</p>}
+    <div class="prose">
+      <slot />
+    </div>
+    {frontmatter.updated && <p class="updated">Last updated {frontmatter.updated}.</p>}
+  </article>
+</Base>
+
+<style>
+  .updated {
+    margin-top: var(--space-5);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+</style>

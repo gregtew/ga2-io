@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import NoteList from '../../components/NoteList.astro';
+import { getNotes } from '../../lib/content';
+
+const notes = await getNotes();
+---
+
+<Base title="Notes" description="Build logs, write-ups, CTF solutions, tool reviews and short TIL posts.">
+  <div class="container">
+    <h1>Notes</h1>
+    <p class="lede">
+      Build logs, write-ups, CTF solutions, tool reviews and short things I learned. Short and
+      frequent beats long and rare. Subscribe with <a href="/notes/rss.xml">RSS</a>.
+    </p>
+    <NoteList notes={notes} />
+  </div>
+</Base>
