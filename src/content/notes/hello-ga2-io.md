@@ -16,7 +16,7 @@ has exactly one home.
 - **Projects**, one page each: the problem, the approach, the stack, and what went wrong.
 - **Notes** like this one. Short and frequent beats long and rare.
 - **Security** write-ups, published only after a fix ships or the disclosure window passes.
-- A **[Uses](/uses/)** page for the hardware and tools behind all of it.
+- A **[Tools](/tools/)** page for the hardware and tools behind all of it.
 
 ## How it's built
 

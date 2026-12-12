@@ -1,24 +1,14 @@
 ---
 layout: ../layouts/Page.astro
-title: Uses
-description: The hardware, editor and toolchain I use for building and breaking things.
+title: Tools
+description: The hardware and toolchain I use for building and breaking things.
 updated: 2026-12-11
 ---
-
-<!--
-  FILL IN: this page ships with the structure only. Replace each list with the
-  real kit. Keep it honest and current; update the date in the front matter.
--->
 
 ## Hardware
 
 - _Workstation: to add_
 - _Home lab: to add (see [Security](/security/) for the architecture write-up)_
-
-## Editor and terminal
-
-- _Editor and theme: to add_
-- _Shell, terminal and font: to add_
 
 ## Toolchain
 

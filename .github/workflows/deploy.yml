@@ -1,13 +1,5 @@
 name: Deploy
 
-# Deploys dist/ to DreamHost over SSH (rsync). Off until the repository
-# variable DEPLOY_ENABLED is "true" and these secrets exist:
-#   DEPLOY_HOST         e.g. iad1-shared-b7-01.dreamhost.com
-#   DEPLOY_USER         a DreamHost SSH user that owns only the ga2.io directory
-#   DEPLOY_PATH         e.g. /home/<user>/ga2.io/
-#   DEPLOY_SSH_KEY      private key for that user (ed25519), used only here
-#   DEPLOY_KNOWN_HOSTS  output of `ssh-keyscan <DEPLOY_HOST>`, checked by hand
-
 on:
   push:
     branches: [main]
