@@ -3,7 +3,7 @@ title: Going JavaScript-free
 description: How ga2.io dropped every script, kept its search, and ended up with a CSP of script-src 'none'.
 published: 2026-12-11
 kind: build-log
-tags: [meta, astro, security, php, csp]
+tags: [webdev, astro, php, security, csp]
 ---
 
 The first build of ga2.io already shipped almost no JavaScript. Astro renders everything to static

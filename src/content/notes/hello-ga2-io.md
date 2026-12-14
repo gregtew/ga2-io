@@ -3,7 +3,7 @@ title: Starting ga2.io
 description: Why this site exists, what goes here, and the rules it follows.
 published: 2026-12-11
 kind: build-log
-tags: [meta, astro]
+tags: [architecture, astro]
 ---
 
 ga2.io is my technical notebook: projects, build logs, CTF solutions, tool reviews and short
