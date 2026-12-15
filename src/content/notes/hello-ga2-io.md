@@ -4,6 +4,7 @@ description: Why this site exists, what goes here, and the rules it follows.
 published: 2026-12-11
 kind: build-log
 tags: [architecture, astro]
+project: ga2-io
 ---
 
 ga2.io is my technical notebook: projects, build logs, CTF solutions, tool reviews and short
