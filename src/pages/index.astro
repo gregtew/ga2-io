@@ -6,7 +6,13 @@ import { getNotes, getProjects } from '../lib/content';
 import { SITE } from '../site';
 
 const notes = (await getNotes()).slice(0, 5);
-const projects = (await getProjects()).filter((p) => p.data.featured).slice(0, 4);
+// Up to three projects: featured ones first, then the rest in the usual
+// order (active before maintained, newest first).
+const allProjects = await getProjects();
+const projects = [
+  ...allProjects.filter((p) => p.data.featured),
+  ...allProjects.filter((p) => !p.data.featured),
+].slice(0, 3);
 ---
 
 <Base title={SITE.name}>
@@ -61,7 +67,8 @@ const projects = (await getProjects()).filter((p) => p.data.featured).slice(0, 4
   }
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    /* auto-fit: two cards share the row evenly, three sit side by side on wide screens */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
     gap: var(--space-3);
   }
 </style>
