@@ -23,7 +23,7 @@ The candidates are comparable integration slices, not four fully optimized relea
 Median simulated mobile LCP, milliseconds (seven observations per cell):
 
 | Route | Astro | Astro + Svelte | SvelteKit | Next.js |
-| --- | ---: | ---: | ---: | ---: |
+| --- | --- | --- | --- | --- |
 | Home | 956 | 908 | 912 | 1,036 |
 | Time | 708 | 792 | 856 | 948 |
 | Thought | 4,588 | 4,668 | 4,944 | 5,244 |
@@ -35,7 +35,7 @@ Measured Home JavaScript transfer (including Resource Timing transfer overhead) 
 ## Interactive navigation
 
 | Mobile route-ready observation | Astro | Astro + Svelte | SvelteKit | Next.js |
-| --- | ---: | ---: | ---: | ---: |
+| --- | --- | --- | --- | --- |
 | Time → Thought | 390 ms | 391 ms | 172 ms | 469 ms |
 | Thought → Connections | 875 ms | 860 ms | 265 ms | 921 ms |
 

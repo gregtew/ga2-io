@@ -15,7 +15,7 @@ The bake-off exposed two common bottlenecks: rendering thousands of graph nodes 
 The earlier renderer repeatedly searched relationships, created many SVG elements and measured labels even when the visitor could not meaningfully distinguish them. Version 24 indexes adjacency, batches DOM insertion, shares coordinate transformations and bounds the label workload. Above 100 eligible entries, it also distributes dense groups, culls out-of-view points and samples representative points in screen-space cells. Selected topics receive priority and the archive index still provides access to every entry.
 
 | Entries | v23 redraw median | v24 redraw median | v24 points shown |
-| ---: | ---: | ---: | ---: |
+| --- | --- | --- | --- |
 | 41 | 9.8 ms | 10.0 ms | 41 |
 | 100 | 25.3 ms | 23.2 ms | 100 |
 | 1,000 | 513.8 ms | 68.1 ms | 291 |
