@@ -9,7 +9,7 @@
         "http://localhost/projects/ga2-io/",
         "http://localhost/archive/"
       ],
-      "numberOfRuns": 1,
+      "numberOfRuns": 3,
       "settings": {
         "preset": "perf",
         "formFactor": "mobile",
