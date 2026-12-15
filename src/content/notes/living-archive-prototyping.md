@@ -27,7 +27,7 @@ Early transitions were faster and more abrupt. The approved v22 design uses appr
 
 These are restrained 2D effects, not completed 3D transformations. The objective is immediate feedback followed by an intentional visual journey, not an artificial loading delay. Asset preparation and the next view should complete within the animation window wherever possible.
 
-## What the prototype established — and what it did not
+## What the prototype established, and what it did not
 
 Version 22 became the approved visual reference; v23 retained that experience while adding a formal content engine. The standalone delivery model was convenient for design review, but it bundled every exhibit, font and illustration into one document. Production architecture must preserve the tested interaction contracts while separating assets, rendering modules and content.
 

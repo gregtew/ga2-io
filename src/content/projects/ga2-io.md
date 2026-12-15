@@ -6,6 +6,7 @@ started: 2026-12-11
 stack: [Astro, TypeScript, Markdown, PHP, GitHub Actions]
 repo: https://github.com/gregtew/ga2-io
 featured: true
+updated: 2026-12-14
 ---
 
 ## The problem
@@ -25,7 +26,22 @@ pointing other security people at.
   holds Lighthouse to a performance budget.
 - **Portable.** Relative links and plain Markdown, so the whole site could move to another domain
   with 301 redirects in an afternoon.
+- **Self-documenting.** My other projects write their own entries here and send them as pull
+  requests. How that works is in [Logging work from every repository](/notes/logging-work-from-every-repo/).
 
 ## What went wrong
 
-_To be written as the build log grows._
+- **One script shaped the whole security policy.** The first build used Pagefind for search, and
+  that single script needed `script-src 'self'`, `connect-src` and `'wasm-unsafe-eval'`. I took it
+  out and moved search to a small PHP script on the server. The full story is in
+  [Going JavaScript-free](/notes/going-javascript-free/).
+- **Search was a blank page on Windows.** A fresh PHP install from winget has no `mbstring`, so
+  every `mb_*` call failed. Search now falls back to PCRE when `mbstring` is missing, and CI runs it
+  under `php -n` so that setup stays tested.
+- **The strict CSP kept catching inline styles.** Shiki's syntax highlighting writes `style`
+  attributes, so I switched to Prism. Markdown tables with column alignment do the same, so tables
+  here use plain separators.
+- **Lighthouse failed CI on a page with no JavaScript.** Single runs on GitHub's shared runners
+  sometimes measured several hundred milliseconds of Total Blocking Time on the home page, against
+  0 on my machine. CI now
+  runs Lighthouse three times per page and keeps the same budget.

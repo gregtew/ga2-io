@@ -22,7 +22,7 @@ security.
 
 With no scripts, the policy says exactly what the site does:
 
-```
+```text
 script-src 'none'
 ```
 
