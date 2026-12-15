@@ -1,6 +1,6 @@
 ---
 name: ga2-log
-description: Keep ga2.io up to date with this repo's work by creating or updating its project page and notes as Markdown for gregtew/ga2-io. Use after finishing a feature, fix, decision or milestone, when asked to log work to ga2.io, or to set up ga2.io logging in a repo.
+description: Keep ga2.io up to date with this repo's work by creating or updating its project page and notes for gregtew/ga2-io. Use after finishing a feature, fix, decision or milestone, or to set up ga2.io logging.
 ---
 
 # Log this repository's work to ga2.io
