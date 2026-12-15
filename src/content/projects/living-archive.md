@@ -1,12 +1,12 @@
 ---
 title: Living Archive
-description: A personal knowledge site explored through Time, Thought and Connections, from interactive prototype to a verified SvelteKit build.
+description: The upcoming gregtew.com, a personal knowledge site explored through Time, Thought and Connections. In development, not launched yet.
 status: active
 started: 2026-12-10
 stack: [SvelteKit, Svelte 5, TypeScript, Vite, Markdown, SVG, OffscreenCanvas]
 ---
 
-The Living Archive is a personal knowledge website that uses time, thought and relationships as alternative ways of exploring the same material. It originated as a portfolio concept for gregtew.com. The technical challenge became much more interesting than building a collection of pages: how could a site deliver a coherent, visually rich exploration experience while remaining fast, accessible and straightforward to maintain?
+The Living Archive is a personal knowledge website that uses time, thought and relationships as alternative ways of exploring the same material. It started as a portfolio concept and will become the new gregtew.com, which hasn't launched yet. The technical challenge became much more interesting than building a collection of pages: how could a site deliver a coherent, visually rich exploration experience while remaining fast, accessible and straightforward to maintain?
 
 ## The project in phases
 
@@ -39,4 +39,4 @@ The creative case studies belong on Magic Beard Creative, and the personal meani
 
 ## Status at the end of this phase
 
-The v24.1 preview compiled and generated all 46 expected pages. Ten unit tests passed, and 1,544 internal resource references were checked. Compiled browser acceptance was still blocked by the original execution environment's browser policy. The project has since moved into Codex for continued implementation and verification. No public release or production performance result is asserted here.
+The v24.1 preview compiled and generated all 46 expected pages. Ten unit tests passed, and 1,544 internal resource references were checked. Compiled browser acceptance was still blocked by the original execution environment's browser policy. The project has since moved into Codex for continued implementation and verification. It hasn't launched yet. When it does, it will be at gregtew.com, and I'll add the link here.
