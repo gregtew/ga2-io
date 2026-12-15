@@ -1,10 +1,9 @@
 ---
 title: "Building a Markdown-driven knowledge archive"
 description: "From a JSON graph and experimental authoring GUI to a validated, Markdown-first content pipeline."
-published: 2026-12-14
+published: 2026-12-12
 kind: build-log
 tags: [content-architecture, markdown, data-modeling]
-draft: true
 ---
 
 ## One source, multiple views

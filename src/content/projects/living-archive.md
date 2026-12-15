@@ -2,9 +2,8 @@
 title: Living Archive
 description: A personal knowledge site explored through Time, Thought and Connections, from interactive prototype to a verified SvelteKit build.
 status: active
-started: 2026-12-14
+started: 2026-12-10
 stack: [SvelteKit, Svelte 5, TypeScript, Vite, Markdown, SVG, OffscreenCanvas]
-draft: true
 ---
 
 The Living Archive is a personal knowledge website that uses time, thought and relationships as alternative ways of exploring the same material. It originated as a portfolio concept for gregtew.com. The technical challenge became much more interesting than building a collection of pages: how could a site deliver a coherent, visually rich exploration experience while remaining fast, accessible and straightforward to maintain?

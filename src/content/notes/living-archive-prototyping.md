@@ -1,10 +1,9 @@
 ---
 title: "Prototyping an interactive knowledge space"
 description: "How a standalone prototype established the interaction contracts for a non-linear, visual knowledge archive."
-published: 2026-12-14
+published: 2026-12-12
 kind: build-log
 tags: [prototyping, interaction-design, svg, javascript]
-draft: true
 ---
 
 ## Prototype the experience before choosing the stack

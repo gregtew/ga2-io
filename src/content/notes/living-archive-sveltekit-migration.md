@@ -1,10 +1,9 @@
 ---
 title: "Migrating an approved prototype to SvelteKit"
 description: "An incremental migration strategy that preserves the design while introducing static routes, content validation and safer publishing."
-published: 2026-12-14
+published: 2026-12-13
 kind: build-log
 tags: [sveltekit, migration, testing, webdev]
-draft: true
 ---
 
 ## Preserve the baseline first

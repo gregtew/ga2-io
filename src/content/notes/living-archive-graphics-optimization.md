@@ -1,10 +1,9 @@
 ---
 title: "Optimizing the graphics without redesigning the experience"
 description: "Scaling a knowledge graph and moving artistic image processing off the main thread."
-published: 2026-12-14
+published: 2026-12-13
 kind: build-log
 tags: [performance, svg, canvas, web-workers]
-draft: true
 ---
 
 ## Optimize the work, not merely the framework

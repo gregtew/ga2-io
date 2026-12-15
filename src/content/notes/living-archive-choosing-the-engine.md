@@ -1,10 +1,9 @@
 ---
 title: "Choosing the engine for the Living Archive"
 description: "A controlled comparison of Astro, Astro with Svelte, SvelteKit and Next.js against the Living Archive workload."
-published: 2026-12-14
+published: 2026-12-13
 kind: write-up
 tags: [architecture, performance, sveltekit, astro, nextjs]
-draft: true
 ---
 
 ## Requirements before preference

@@ -1,10 +1,9 @@
 ---
 title: "Reproducible builds in a restricted environment"
 description: "How a lockfile-verified offline dependency bundle restored compilation and enabled a repository-based engineering handoff."
-published: 2026-12-14
+published: 2026-12-13
 kind: build-log
 tags: [npm, supply-chain, reproducible-builds, ai-assisted-development]
-draft: true
 ---
 
 ## The environment was part of the engineering problem
