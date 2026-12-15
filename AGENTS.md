@@ -65,7 +65,8 @@ both themes, with its contrast ratio added to the comment at the top of that fil
 
 **GitHub Actions:** pin every action to a full commit SHA with a version comment,
 keep `permissions: contents: read` and `persist-credentials: false`. Every push
-to `main` deploys once `DEPLOY_ENABLED` is set, so `main` is production. Never
+to `main` deploys once CI passes on it and `DEPLOY_ENABLED` is set, so `main` is
+production. Never
 read, print or change the deploy secrets.
 
 **Dependencies:** ask before adding any npm package. CI fails on a high-severity

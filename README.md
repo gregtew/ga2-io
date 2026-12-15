@@ -63,7 +63,8 @@ CTF solutions after the event closes; each post has one home across the three si
 Hosting is DreamHost shared hosting (already in the bundle). `public/.htaccess` carries
 the security headers, HTTPS and www redirects, and caching rules.
 
-`.github/workflows/deploy.yml` rsyncs `dist/` over SSH on every push to `main`, once set up:
+`.github/workflows/deploy.yml` rsyncs `dist/` over SSH after CI passes on a push to `main`
+(or when run by hand from the Actions tab), once set up:
 
 1. In DreamHost, create an SSH user that owns only the ga2.io web directory.
 2. Generate a key just for this: `ssh-keygen -t ed25519 -f ga2-deploy -C ga2-deploy`,
