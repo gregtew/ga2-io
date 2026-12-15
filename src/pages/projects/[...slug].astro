@@ -2,7 +2,8 @@
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
-import { getProjects } from '../../lib/content';
+import NoteList from '../../components/NoteList.astro';
+import { getProjectNotes, getProjects } from '../../lib/content';
 import { SITE } from '../../site';
 
 export async function getStaticPaths() {
@@ -12,7 +13,10 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
-const { title, description, status, started, stack, repo, demo } = project.data;
+const { title, description, status, started, updated, stack, repo, demo } = project.data;
+// Notes that name this project, minus any the page body already links to.
+const body = project.body ?? '';
+const notes = (await getProjectNotes(project.id)).filter((n) => !body.includes(`/notes/${n.id}/`));
 const url = new URL(`/projects/${project.id}/`, Astro.site).href;
 
 const jsonLd = [
@@ -44,6 +48,7 @@ const jsonLd = [
     <dl class="facts">
       <div><dt>Status</dt><dd>{status}</dd></div>
       <div><dt>Started</dt><dd><FormattedDate date={started} /></dd></div>
+      {updated && <div><dt>Updated</dt><dd><FormattedDate date={updated} /></dd></div>}
       <div><dt>Stack</dt><dd>{stack.join(', ')}</dd></div>
       {repo && <div><dt>Code</dt><dd><a href={repo}>Repository</a></dd></div>}
       {demo && <div><dt>Demo</dt><dd><a href={demo}>Live demo</a></dd></div>}
@@ -51,6 +56,14 @@ const jsonLd = [
     <div class="prose">
       <Content />
     </div>
+    {
+      notes.length > 0 && (
+        <section aria-labelledby="project-notes">
+          <h2 id="project-notes">Notes on this project</h2>
+          <NoteList notes={notes} />
+        </section>
+      )
+    }
   </article>
 </Base>
 
@@ -72,5 +85,8 @@ const jsonLd = [
   }
   dd {
     margin: 0;
+  }
+  section {
+    margin-top: var(--space-6);
   }
 </style>

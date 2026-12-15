@@ -4,6 +4,7 @@ description: "How a lockfile-verified offline dependency bundle restored compila
 published: 2026-12-13
 kind: build-log
 tags: [npm, supply-chain, reproducible-builds, ai-assisted-development]
+project: living-archive
 ---
 
 ## The environment was part of the engineering problem

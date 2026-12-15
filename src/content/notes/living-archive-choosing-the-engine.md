@@ -4,6 +4,7 @@ description: "A controlled comparison of Astro, Astro with Svelte, SvelteKit and
 published: 2026-12-13
 kind: write-up
 tags: [architecture, performance, sveltekit, astro, nextjs]
+project: living-archive
 ---
 
 ## Requirements before preference

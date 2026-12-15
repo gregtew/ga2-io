@@ -46,8 +46,11 @@ tags: [webdev, astro, php, security, csp]
 ---
 ```
 
-Optional: `updated`, `draft: true`, and `canonical` (a full URL, only when the
-post's real home is another site).
+Optional: `updated`, `draft: true`, `canonical` (a full URL, only when the
+post's real home is another site), and `project` (a file name from
+`src/content/projects`, without `.md`). A note with `project` is listed on that
+project's page and links back to it. Don't also link it by hand from the
+project page.
 
 Project:
 
@@ -63,7 +66,7 @@ featured: false
 ---
 ```
 
-Optional: `demo`, `draft: true`.
+Optional: `demo`, `updated`, `draft: true`.
 
 Security write-up:
 

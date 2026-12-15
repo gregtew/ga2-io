@@ -1,0 +1,26 @@
+# Sends this repository's ga2.io entries (ga2/src/content/...) to gregtew/ga2-io
+# as a PR whenever they change on the default branch.
+# Needs the repository secret GA2_SYNC_TOKEN. See the ga2-log skill for setup.
+name: Sync ga2.io entries
+
+on:
+  push:
+    branches: [main]
+    paths: ['ga2/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ga2-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    # Pin to a full commit SHA of gregtew/ga2-io main. The setup step fills it in.
+    uses: gregtew/ga2-io/.github/workflows/ga2-sync.yml@GA2_IO_SHA # main
+    with:
+      source-dir: ga2
+    secrets:
+      GA2_SYNC_TOKEN: ${{ secrets.GA2_SYNC_TOKEN }}

@@ -4,6 +4,7 @@ description: "An incremental migration strategy that preserves the design while 
 published: 2026-12-13
 kind: build-log
 tags: [sveltekit, migration, testing, webdev]
+project: living-archive
 ---
 
 ## Preserve the baseline first

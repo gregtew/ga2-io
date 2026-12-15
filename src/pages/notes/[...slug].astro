@@ -1,5 +1,5 @@
 ---
-import { render } from 'astro:content';
+import { getEntry, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import { getNotes } from '../../lib/content';
@@ -13,6 +13,8 @@ export async function getStaticPaths() {
 const { note } = Astro.props;
 const { Content } = await render(note);
 const { title, description, published, updated, tags, canonical } = note.data;
+const project = note.data.project ? await getEntry(note.data.project) : undefined;
+const showProject = project && (!import.meta.env.PROD || !project.data.draft);
 const url = new URL(`/notes/${note.id}/`, Astro.site).href;
 
 const jsonLd = [
@@ -46,6 +48,14 @@ const jsonLd = [
       <p class="meta">
         <FormattedDate date={published} />
         {updated && <span> · updated <FormattedDate date={updated} /></span>}
+        {
+          showProject && (
+            <span>
+              {' '}
+              · <a href={`/projects/${project.id}/`}>{project.data.title}</a>
+            </span>
+          )
+        }
         {tags.length > 0 && <span> · {tags.map((t) => `#${t}`).join(' ')}</span>}
       </p>
     </header>

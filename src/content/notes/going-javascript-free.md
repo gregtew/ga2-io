@@ -4,6 +4,7 @@ description: How ga2.io dropped every script, kept its search, and ended up with
 published: 2026-12-11
 kind: build-log
 tags: [webdev, astro, php, security, csp]
+project: ga2-io
 ---
 
 The first build of ga2.io already shipped almost no JavaScript. Astro renders everything to static

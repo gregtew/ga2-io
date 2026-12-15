@@ -1,4 +1,4 @@
-import { defineCollection } from 'astro:content';
+import { defineCollection, reference } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 
@@ -16,6 +16,9 @@ const notes = defineCollection({
     // the copy there points its rel=canonical here. Set this only if the
     // canonical home of this post is somewhere else.
     canonical: z.url().optional(),
+    // The project this note belongs to, by its file name in src/content/projects.
+    // The project page lists the note, and the build fails if the project is missing.
+    project: reference('projects').optional(),
   }),
 });
 
@@ -30,6 +33,7 @@ const projects = defineCollection({
     repo: z.url().optional(),
     demo: z.url().optional(),
     featured: z.boolean().default(false),
+    updated: z.coerce.date().optional(),
     draft: z.boolean().default(false),
   }),
 });

@@ -1,0 +1,166 @@
+name: Sync ga2.io entries
+
+# A reusable workflow that other repositories call to send their ga2.io entries here.
+# It never runs on this repository's own events.
+#
+# The caller keeps its entries in a folder that mirrors this repository's layout
+# (by default ga2/src/content/...). This workflow copies that folder onto main,
+# pushes it to the branch ga2-sync/<label> and opens or updates one PR for it.
+# It only adds and changes files under src/content/{notes,projects,security}:
+# it never deletes anything, because published URLs are permanent.
+#
+# The caller template is .claude/skills/ga2-log/templates/ga2-sync.yml.
+
+on:
+  workflow_call:
+    inputs:
+      source-dir:
+        description: Folder in the calling repository that mirrors ga2-io.
+        type: string
+        default: ga2
+      auto-merge:
+        description: Turn on GitHub auto-merge for the PR (needs required CI checks on main).
+        type: boolean
+        default: false
+    secrets:
+      GA2_SYNC_TOKEN:
+        description: Fine-grained token with Contents and Pull requests write on gregtew/ga2-io only.
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the calling repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: source
+          persist-credentials: false
+
+      - name: Check out ga2-io
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: gregtew/ga2-io
+          ref: main
+          path: site
+          token: ${{ secrets.GA2_SYNC_TOKEN }}
+          persist-credentials: false
+
+      - name: Check and copy entries
+        id: copy
+        env:
+          SOURCE_DIR: ${{ inputs.source-dir }}
+          SOURCE_REPO: ${{ github.repository }}
+          SOURCE_PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          set -euo pipefail
+          src="source/${SOURCE_DIR}"
+          case "$SOURCE_DIR" in
+            ''|/*|*..*) echo "::error::source-dir must be a relative path inside the repository"; exit 1 ;;
+          esac
+          if [ ! -d "$src/src/content" ]; then
+            echo "Nothing to sync: $src/src/content does not exist."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Refuse links, and anything outside the three entry collections or not an entry or image.
+          if [ -n "$(find "$src/src" -type l -print -quit)" ]; then
+            echo "::error::Symbolic links are not allowed under $src/src"; exit 1
+          fi
+          bad=$(cd "$src" && find src -type f | grep -Ev '^src/content/(notes|projects|security)/[a-z0-9][a-z0-9/_-]*\.(md|mdx|png|jpg|jpeg|webp|avif|gif|svg)$' || true)
+          if [ -n "$bad" ]; then
+            echo "::error::These files can't be synced to ga2-io:"; echo "$bad"; exit 1
+          fi
+
+          # The label names the sync branch. For a private repository it comes from
+          # ga2.json, so the private repository's name isn't published on ga2-io.
+          label=""
+          if [ -f "$src/ga2.json" ]; then
+            label=$(jq -r '.label // empty' "$src/ga2.json")
+          fi
+          if [ -z "$label" ]; then
+            if [ "$SOURCE_PRIVATE" = "true" ]; then
+              echo "::error::Set \"label\" in $SOURCE_DIR/ga2.json for a private repository"; exit 1
+            fi
+            label="${SOURCE_REPO#*/}"
+          fi
+          if ! printf '%s' "$label" | grep -Eq '^[a-z0-9][a-z0-9-]{0,49}$'; then
+            echo "::error::label must be lowercase letters, digits and hyphens"; exit 1
+          fi
+          echo "label=$label" >> "$GITHUB_OUTPUT"
+
+          # Files that already exist on main are edits: list them for the reviewer.
+          (cd "$src" && find src -type f | sort) > /tmp/files
+          : > /tmp/edited
+          while IFS= read -r f; do
+            if [ -f "site/$f" ] && ! cmp -s "$src/$f" "site/$f"; then echo "$f" >> /tmp/edited; fi
+          done < /tmp/files
+
+          cp -R --no-dereference "$src/src/." site/src/
+          cd site
+          git add -A src/content
+          if git diff --cached --quiet; then
+            echo "Entries already match main."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Push the branch and open or update the PR
+        if: steps.copy.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GA2_SYNC_TOKEN }}
+          LABEL: ${{ steps.copy.outputs.label }}
+          SOURCE_REPO: ${{ github.repository }}
+          SOURCE_PRIVATE: ${{ github.event.repository.private }}
+          SOURCE_SHA: ${{ github.sha }}
+          AUTO_MERGE: ${{ inputs.auto-merge }}
+        working-directory: site
+        run: |
+          set -euo pipefail
+          branch="ga2-sync/$LABEL"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -q -m "Sync entries from $LABEL"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          # The branch belongs to this workflow and is rebuilt from main each run.
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" \
+            push --force -q origin "HEAD:refs/heads/$branch"
+
+          if [ "$SOURCE_PRIVATE" = "true" ]; then
+            from="a private repository ($LABEL)"
+          else
+            from="[$SOURCE_REPO@${SOURCE_SHA:0:7}](https://github.com/$SOURCE_REPO/commit/$SOURCE_SHA)"
+          fi
+          {
+            echo "Entries synced from $from by the ga2-log skill."
+            echo
+            echo "**Changed files:**"
+            git diff --name-status main HEAD | sed 's/^/- /'
+            if [ -s /tmp/edited ]; then
+              echo
+              echo "**These files already exist on main.** Check the diff doesn't undo an edit made here:"
+              sed 's/^/- /' /tmp/edited
+            fi
+          } > /tmp/body.md
+
+          number=$(gh api "repos/gregtew/ga2-io/pulls?state=open&head=gregtew:$branch" --jq '.[0].number // empty')
+          if [ -z "$number" ]; then
+            number=$(gh api repos/gregtew/ga2-io/pulls \
+              -f title="Sync entries from $LABEL" -f head="$branch" -f base=main \
+              -F body=@/tmp/body.md --jq .number)
+            echo "Opened PR #$number"
+          else
+            gh api -X PATCH "repos/gregtew/ga2-io/pulls/$number" -F body=@/tmp/body.md --silent
+            echo "Updated PR #$number"
+          fi
+          if [ "$AUTO_MERGE" = "true" ]; then
+            gh pr merge "$number" --repo gregtew/ga2-io --auto --squash
+          fi

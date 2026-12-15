@@ -58,6 +58,39 @@ House rules: vulnerability write-ups only after a fix or the stated disclosure w
 CTF solutions after the event closes; each post has one home across the three sites
 (use `canonical` when a post's real home is elsewhere).
 
+A note can name its project with `project: <file name>`. The project page then
+lists it, and the note links back.
+
+### Logging work from other repositories
+
+The `ga2-log` skill (`.claude/skills/ga2-log/`) writes entries as I work in
+other repositories. Each one keeps its own entries in a `ga2/` folder that
+mirrors this repository's layout, and they arrive here as one rolling PR per
+repository, from the branch `ga2-sync/<label>`. Claude opens that PR directly
+when the session can write here (GitHub MCP, `gh`, or a local clone).
+Otherwise the repository's `ga2-sync` workflow opens it when `ga2/` changes on
+its `main`, by calling the reusable `.github/workflows/ga2-sync.yml` here.
+
+One-time setup:
+
+1. Create a fine-grained token at GitHub, Settings, Developer settings,
+   Fine-grained tokens. Resource owner `gregtew`, repository access "Only
+   select repositories" with just `ga2-io`, and repository permissions
+   Contents and Pull requests set to "Read and write". Pick an expiry and put
+   a reminder in the calendar to renew it.
+2. In each repository that should log here, add it as the Actions secret
+   `GA2_SYNC_TOKEN` (`gh secret set GA2_SYNC_TOKEN -R gregtew/<repo>`).
+3. Install the skill: save `ga2-log` to your Claude account, or copy
+   `.claude/skills/ga2-log/SKILL.md` into the repository. Then ask Claude to
+   "set up ga2-log" there. It adds `ga2/ga2.json`, the workflow, a section in
+   `CLAUDE.md`, and the first entries.
+
+The workflow only adds or changes files under `src/content/notes`, `projects`
+and `security`, refuses links and other file types, and never deletes. A token
+pushes as you, so CI runs on these PRs like any other. Auto-merge is off; it
+can be turned on with `auto-merge: true` in the caller, but only once `main`
+requires CI to pass, or GitHub merges straight away.
+
 ## Deploy
 
 Hosting is DreamHost shared hosting (already in the bundle). `public/.htaccess` carries

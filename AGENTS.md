@@ -87,6 +87,15 @@ read, print or change the deploy secrets.
   never code. Each post has one home. Set `canonical` when it lives elsewhere.
 - Search indexes notes, projects, security entries and top-level
   `src/pages/*.md` pages only.
+- This repository documents its own work. When a PR changes how the site works
+  (a feature, a fix that took digging, a decision, something that failed), add
+  or update a note with `project: ga2-io` in the same PR, using the `ga2-log`
+  skill. Skip it for routine changes.
+- Other repositories send entries through `ga2-log` too, as PRs from
+  `ga2-sync/<label>` branches (`.github/workflows/ga2-sync.yml` is the reusable
+  workflow they call). Review those like any content PR. If one undoes an edit
+  made here, fix the source repository's `ga2/` copy, or the next sync undoes
+  it again.
 
 ## Working here
 
