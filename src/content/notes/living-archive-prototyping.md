@@ -4,6 +4,7 @@ description: "How a standalone prototype established the interaction contracts f
 published: 2026-12-12
 kind: build-log
 tags: [prototyping, interaction-design, svg, javascript]
+project: living-archive
 ---
 
 ## Prototype the experience before choosing the stack

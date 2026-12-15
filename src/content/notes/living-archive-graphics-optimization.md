@@ -4,6 +4,7 @@ description: "Scaling a knowledge graph and moving artistic image processing off
 published: 2026-12-13
 kind: build-log
 tags: [performance, svg, canvas, web-workers]
+project: living-archive
 ---
 
 ## Optimize the work, not merely the framework

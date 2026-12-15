@@ -4,6 +4,7 @@ description: "From a JSON graph and experimental authoring GUI to a validated, M
 published: 2026-12-12
 kind: build-log
 tags: [content-architecture, markdown, data-modeling]
+project: living-archive
 ---
 
 ## One source, multiple views

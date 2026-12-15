@@ -22,3 +22,9 @@ export async function getSecurityEntries() {
   const entries = await getCollection('security', visible);
   return entries.sort((a, b) => b.data.published.valueOf() - a.data.published.valueOf());
 }
+
+/** Notes that name this project in their `project` field, oldest first. */
+export async function getProjectNotes(projectId: string) {
+  const notes = await getNotes();
+  return notes.filter((n) => n.data.project?.id === projectId).reverse();
+}
