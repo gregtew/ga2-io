@@ -31,7 +31,7 @@ Each step is now a radio button styled as a numbered step, and CSS uses `:has(:c
 
 ## Cards that act like links
 
-On the About page, only the heading of each service card was a link. The heading link now stretches over the whole card. On hover or keyboard focus the card lifts and fills with ink from a clipped circle. With JavaScript the circle grows from where the pointer came in. With reduced motion the card only changes colour.
+On the About page, only the heading of each service card was a link. The heading link now stretches over the whole card. On hover or keyboard focus the card lifts and fills with ink from a clipped circle. With JavaScript the circle grows from where the pointer came in. With reduced motion the card only changes color.
 
 ## Checks
 
