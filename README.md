@@ -151,13 +151,13 @@ expires 2027-03-06.
       which adds the MX records, then add DreamHost's SPF
       (`TXT "v=spf1 include:netblocks.dreamhost.com ~all"`), check the DKIM
       record DreamHost publishes, and start DMARC at
-      `_dmarc TXT "v=DMARC1; p=none; rua=mailto:<you>@gregtew.com"`. Tighten to
+      `_dmarc TXT "v=DMARC1; p=none; rua=mailto:mail@gregtew.com"`. Tighten to
       `quarantine`, then `reject`, once the reports look clean. (If it ends up as
       a forward-only address, it never sends: use `v=spf1 -all` and `p=reject`.)
 - [ ] Once gregtew.com's DMARC reaches `reject`, add MTA-STS (a
       `_mta-sts` TXT record plus a policy file at
       `https://mta-sts.gregtew.com/.well-known/mta-sts.txt`, mode `testing`
-      first) and TLS reporting (`_smtp._tls TXT "v=TLSRPTv1; rua=mailto:<you>@gregtew.com"`),
+      first) and TLS reporting (`_smtp._tls TXT "v=TLSRPTv1; rua=mailto:mail@gregtew.com"`),
       so other servers refuse to deliver my mail over unencrypted connections.
 - [ ] The baseline for every domain I own, now or later, including parked
       ones: transfer lock, auto-renew, CAA, and either full mail records or the
@@ -177,17 +177,18 @@ lines in `security.txt`, and a section with the fingerprint on `/security/`.
 It also serves a Web Key Directory entry for any ga2.io address on the key.
 The build refuses a private key.
 
-- [ ] Make the mailbox on gregtew.com (DreamHost panel, Mail). A full mailbox
-      works best, because Thunderbird reads it over IMAP and decrypts locally.
-      DreamHost's current plans include mail free only for the first three
-      months, so check what this plan includes; a forward-only address to an
-      inbox I already read works too.
+- [ ] Make the mailbox `mail@gregtew.com` (DreamHost panel, Mail; this plan
+      includes hosted mail). It's my one real address, encrypted or not, and
+      Thunderbird reads it over IMAP and decrypts locally.
+- [ ] Make `inbox@gregtew.com` a forward-only address into it, for companies
+      and websites, with a Thunderbird filter that moves it to its own folder.
+      If it gets flooded, delete it and make another.
 - [ ] Install GnuPG and make the key, in PowerShell:
 
       ```powershell
       winget install GnuPG.Gpg4win
-      gpg --quick-gen-key "Greg Tew <you@gregtew.com>" default default 2y
-      gpg --list-keys you@gregtew.com   # the 40-character line is the fingerprint
+      gpg --quick-gen-key "Greg Tew <mail@gregtew.com>" default default 2y
+      gpg --list-keys mail@gregtew.com   # the 40-character line is the fingerprint
       ```
 
 - [ ] Back up the private key and the revocation certificate GnuPG made (in
@@ -206,7 +207,7 @@ The build refuses a private key.
       for a gregtew.com address it belongs on gregtew.com: serve the binary key
       at `/.well-known/openpgpkey/hu/<hash>` there (`gpg --with-wkd-hash
       --list-keys` prints the hash) with an empty `policy` file beside it. Then
-      check it: `gpg --auto-key-locate clear,wkd,nodefault --locate-keys you@gregtew.com`.
+      check it: `gpg --auto-key-locate clear,wkd,nodefault --locate-keys mail@gregtew.com`.
 - [ ] Read encrypted mail in Thunderbird (account settings, End-to-end
       encryption, import the secret key). Webmail can't decrypt it.
 - [ ] Add the public key to GitHub (Settings, SSH and GPG keys) so it's tied
