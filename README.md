@@ -145,8 +145,10 @@ expires 2027-03-06.
 - [ ] CAA on each domain: `0 issue "letsencrypt.org"` and `0 issuewild ";"`, so
       only Let's Encrypt (DreamHost's free certificates) can issue for them.
       Add other CAs only if a service needs one.
-- [ ] No-mail records on ga2.io, which sends and receives no mail:
-      `MX 0 .` (null MX), `TXT "v=spf1 -all"`, `_dmarc TXT "v=DMARC1; p=reject"`.
+- [ ] ga2.io mail records: `security@ga2.io` is a forward-only address
+      (section 4), so ga2.io keeps the MX, SPF and DKIM records DreamHost adds
+      for it. Add `_dmarc TXT "v=DMARC1; p=none; rua=mailto:dmarc@gregtew.com"`
+      and tighten it on the same schedule as gregtew.com.
 - [x] gregtew.com mail records: DreamHost added MX, SPF
       (`v=spf1 mx include:netblocks.dreamhost.com include:relay.mailchannels.net -all`)
       and DKIM (selector `dreamhost`) when the mailbox was created.
@@ -171,16 +173,19 @@ expires 2027-03-06.
 ### 4. Encrypted email
 
 People encrypt mail to me with my OpenPGP public key; only my private key,
-which never leaves my PC, can read it. The address is on gregtew.com, so all
-my mail lands in one place. ga2.io publishes the key as soon as
+which never leaves my PC, can read it. The key is for `security@ga2.io`, a
+forward into my real mailbox, so the address matches the site and the key
+doesn't publish my real address. (A key lists its addresses for anyone to read.) ga2.io publishes the key as soon as
 `src/pgp/public-key.asc` exists: `/pgp.asc`, `Contact:` and `Encryption:`
 lines in `security.txt`, and a section with the fingerprint on `/security/`.
 It also serves a Web Key Directory entry for any ga2.io address on the key.
 The build refuses a private key.
 
-- [ ] Make the mailbox `mail@gregtew.com` (DreamHost panel, Mail; this plan
+- [x] Make the mailbox `mail@gregtew.com` (DreamHost panel, Mail; this plan
       includes hosted mail). It's my one real address, encrypted or not, and
       Thunderbird reads it over IMAP and decrypts locally.
+- [ ] Make `security@ga2.io` a forward-only address into it. Mail stays
+      encrypted through the forward and Thunderbird decrypts it like any other.
 - [ ] Make `inbox@gregtew.com` a forward-only address into it, for companies
       and websites, with a Thunderbird filter that moves it to its own folder.
       If it gets flooded, delete it and make another.
@@ -188,8 +193,8 @@ The build refuses a private key.
 
       ```powershell
       winget install GnuPG.Gpg4win
-      gpg --quick-gen-key "Greg Tew <mail@gregtew.com>" default default 2y
-      gpg --list-keys mail@gregtew.com   # the 40-character line is the fingerprint
+      gpg --quick-gen-key "Greg Tew <security@ga2.io>" default default 2y
+      gpg --list-keys security@ga2.io   # the 40-character line is the fingerprint
       ```
 
 - [ ] Back up the private key and the revocation certificate GnuPG made (in
@@ -204,13 +209,12 @@ The build refuses a private key.
       ```
 
 - [ ] Add a line about encrypted email to `src/content/security/disclosure.md`.
-- [ ] Key lookup by address (WKD) is served by the domain of the address, so
-      for a gregtew.com address it belongs on gregtew.com: serve the binary key
-      at `/.well-known/openpgpkey/hu/<hash>` there (`gpg --with-wkd-hash
-      --list-keys` prints the hash) with an empty `policy` file beside it. Then
-      check it: `gpg --auto-key-locate clear,wkd,nodefault --locate-keys mail@gregtew.com`.
-- [ ] Read encrypted mail in Thunderbird (account settings, End-to-end
-      encryption, import the secret key). Webmail can't decrypt it.
+- [ ] After deploy, check that mail clients can find the key from the address
+      alone (WKD, served by this site for `security@ga2.io`):
+      `gpg --auto-key-locate clear,wkd,nodefault --locate-keys security@ga2.io`.
+- [ ] Read encrypted mail in Thunderbird: add `security@ga2.io` as an
+      identity on the `mail@gregtew.com` account, then in End-to-end
+      encryption import the secret key for it. Webmail can't decrypt it.
 - [ ] Add the public key to GitHub (Settings, SSH and GPG keys) so it's tied
       to the account people already know. Signing commits with it is optional.
 - [ ] Calendar reminder to extend the key before it expires in two years

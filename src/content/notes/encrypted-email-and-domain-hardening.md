@@ -28,8 +28,11 @@ means moving DNS to another host, which I've put off for now.
 
 Encrypted email uses OpenPGP. I make a key pair on my PC, publish the public half, and senders
 encrypt to it. Only the private half, which stays on my PC, can read the result. The mailbox
-itself will be on gregtew.com, so all my mail ends up in one place and ga2.io keeps sending and
-receiving none. That mailbox is set up, with DreamHost's SPF and DKIM records already live.
+is on gregtew.com, so all my mail ends up in one place. The key itself is for `security@ga2.io`,
+a forward into that mailbox, so the address on this site matches its domain and the key doesn't
+publish my everyday address. Forwarding doesn't
+weaken anything: the message is encrypted before it leaves the sender and stays that way until
+my PC opens it.
 
 I didn't want to paste a fingerprint into three places and hope they matched. So the site takes one
 file, `src/pgp/public-key.asc`, and works out everything else at build time. `src/lib/pgp.ts`
