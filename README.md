@@ -154,6 +154,15 @@ expires 2027-03-06.
       `_dmarc TXT "v=DMARC1; p=none; rua=mailto:<you>@gregtew.com"`. Tighten to
       `quarantine`, then `reject`, once the reports look clean. (If it ends up as
       a forward-only address, it never sends: use `v=spf1 -all` and `p=reject`.)
+- [ ] Once gregtew.com's DMARC reaches `reject`, add MTA-STS (a
+      `_mta-sts` TXT record plus a policy file at
+      `https://mta-sts.gregtew.com/.well-known/mta-sts.txt`, mode `testing`
+      first) and TLS reporting (`_smtp._tls TXT "v=TLSRPTv1; rua=mailto:<you>@gregtew.com"`),
+      so other servers refuse to deliver my mail over unencrypted connections.
+- [ ] The baseline for every domain I own, now or later, including parked
+      ones: transfer lock, auto-renew, CAA, and either full mail records or the
+      three no-mail records. Add `sp=reject` to DMARC on the no-mail domains so
+      subdomains are covered too.
 - [ ] DNSSEC: DreamHost's nameservers don't support it. Getting it means moving
       DNS to a host that signs zones and asking DreamHost support to add the DS
       record. Worth doing later, together with any other DNS move.
