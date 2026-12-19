@@ -1,0 +1,8 @@
+# Web Key Directory (see src/pages/.well-known/openpgpkey/[...path].ts).
+# Keys are binary files with no extension, fetched by mail clients and by
+# web-based ones on other origins, so allow cross-origin reads here only.
+ForceType application/octet-stream
+<IfModule mod_headers.c>
+  Header always set Access-Control-Allow-Origin "*"
+  Header always set Cross-Origin-Resource-Policy "cross-origin"
+</IfModule>

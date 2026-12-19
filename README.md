@@ -111,11 +111,115 @@ headers policy); content and URLs stay the same.
 
 ## Launch checklist (outside this repo)
 
-- [ ] Registrar lock and WHOIS privacy on ga2.io; hardware-key MFA on DreamHost and GitHub.
-- [ ] DNS: CAA `0 issue "letsencrypt.org"`; DNSSEC if the DNS host supports it.
-- [ ] No mail on ga2.io: null MX (`MX 0 .`), `TXT "v=spf1 -all"`, `_dmarc TXT "v=DMARC1; p=reject"`.
-- [ ] Turn on GitHub private vulnerability reporting (the disclosure policy points there).
-- [ ] After launch: check [Mozilla Observatory](https://developer.mozilla.org/en-US/observatory)
+Everything here happens in an account or a DNS panel, not in code. It's in
+order, most urgent first. Ticked items were confirmed live on 2026-12-19.
+
+### 1. Fix first
+
+- [ ] **Turn on GitHub private vulnerability reporting** (repository Settings,
+      Security, "Private vulnerability reporting"). The disclosure policy and
+      `security.txt` both send reporters to it.
+- [ ] Passkeys or hardware security keys on GitHub, DreamHost, and the email
+      account that can reset them. Store the recovery codes offline.
+- [ ] SPF, DKIM and DMARC for magicbeardcreative.com, which uses Google
+      Workspace mail. Add
+      `TXT "v=spf1 include:_spf.google.com ~all"`, turn on DKIM in the Workspace
+      admin console (Apps, Google Workspace, Gmail, Authenticate email) and
+      publish its record, then `_dmarc TXT "v=DMARC1; p=none; rua=mailto:<you>"`.
+      Move `p=` to `quarantine`, then `reject`, once the reports show only
+      Google sending for the domain.
+
+### 2. Domains and registrar
+
+ga2.io is registered through DreamHost (registrar of record eNom) and
+expires 2027-03-06.
+
+- [x] Transfer lock on ga2.io (`clientTransferProhibited` is set).
+- [x] Registrant details redacted in public RDAP/WHOIS.
+- [ ] Auto-renew on for all three domains, with a card on file that won't
+      expire first. Renew ga2.io for several years now.
+- [ ] Transfer lock and WHOIS privacy on gregtew.com and magicbeardcreative.com.
+
+### 3. DNS (DreamHost nameservers, all three domains)
+
+- [ ] CAA on each domain: `0 issue "letsencrypt.org"` and `0 issuewild ";"`, so
+      only Let's Encrypt (DreamHost's free certificates) can issue for them.
+      Add other CAs only if a service needs one.
+- [ ] No-mail records on ga2.io, which sends and receives no mail:
+      `MX 0 .` (null MX), `TXT "v=spf1 -all"`, `_dmarc TXT "v=DMARC1; p=reject"`.
+- [ ] gregtew.com gets my mailbox (section 4). Turn on DreamHost mail for it,
+      which adds the MX records, then add DreamHost's SPF
+      (`TXT "v=spf1 include:netblocks.dreamhost.com ~all"`), check the DKIM
+      record DreamHost publishes, and start DMARC at
+      `_dmarc TXT "v=DMARC1; p=none; rua=mailto:<you>@gregtew.com"`. Tighten to
+      `quarantine`, then `reject`, once the reports look clean. (If it ends up as
+      a forward-only address, it never sends: use `v=spf1 -all` and `p=reject`.)
+- [ ] DNSSEC: DreamHost's nameservers don't support it. Getting it means moving
+      DNS to a host that signs zones and asking DreamHost support to add the DS
+      record. Worth doing later, together with any other DNS move.
+
+### 4. Encrypted email
+
+People encrypt mail to me with my OpenPGP public key; only my private key,
+which never leaves my PC, can read it. The address is on gregtew.com, so all
+my mail lands in one place. ga2.io publishes the key as soon as
+`src/pgp/public-key.asc` exists: `/pgp.asc`, `Contact:` and `Encryption:`
+lines in `security.txt`, and a section with the fingerprint on `/security/`.
+It also serves a Web Key Directory entry for any ga2.io address on the key.
+The build refuses a private key.
+
+- [ ] Make the mailbox on gregtew.com (DreamHost panel, Mail). A full mailbox
+      works best, because Thunderbird reads it over IMAP and decrypts locally.
+      DreamHost's current plans include mail free only for the first three
+      months, so check what this plan includes; a forward-only address to an
+      inbox I already read works too.
+- [ ] Install GnuPG and make the key, in PowerShell:
+
+      ```powershell
+      winget install GnuPG.Gpg4win
+      gpg --quick-gen-key "Greg Tew <you@gregtew.com>" default default 2y
+      gpg --list-keys you@gregtew.com   # the 40-character line is the fingerprint
+      ```
+
+- [ ] Back up the private key and the revocation certificate GnuPG made (in
+      `%APPDATA%\gnupg\openpgp-revocs.d`) to offline storage:
+      `gpg --armor --export-secret-keys --output E:\ga2-private.asc <fingerprint>`.
+- [ ] Export the public key into the site and open a PR. Use `--output`, not
+      `>`: Windows PowerShell 5 redirects as UTF-16, which isn't valid armor.
+
+      ```powershell
+      mkdir src\pgp
+      gpg --armor --export --output src\pgp\public-key.asc <fingerprint>
+      ```
+
+- [ ] Add a line about encrypted email to `src/content/security/disclosure.md`.
+- [ ] Key lookup by address (WKD) is served by the domain of the address, so
+      for a gregtew.com address it belongs on gregtew.com: serve the binary key
+      at `/.well-known/openpgpkey/hu/<hash>` there (`gpg --with-wkd-hash
+      --list-keys` prints the hash) with an empty `policy` file beside it. Then
+      check it: `gpg --auto-key-locate clear,wkd,nodefault --locate-keys you@gregtew.com`.
+- [ ] Read encrypted mail in Thunderbird (account settings, End-to-end
+      encryption, import the secret key). Webmail can't decrypt it.
+- [ ] Add the public key to GitHub (Settings, SSH and GPG keys) so it's tied
+      to the account people already know. Signing commits with it is optional.
+- [ ] Calendar reminder to extend the key before it expires in two years
+      (`gpg --quick-set-expire <fingerprint> 2y`), then re-export.
+
+### 5. GitHub (pushing to `main` deploys to production)
+
+- [ ] A branch ruleset on `main`: require a pull request and the CI check,
+      block force pushes and deletion.
+- [ ] Limit the deploy environment to the `main` branch (Settings,
+      Environments, Deployment branches).
+- [ ] Turn on secret scanning, push protection and Dependabot alerts
+      (Settings, Advanced Security).
+- [ ] Enable the Renovate GitHub app for dependency updates.
+
+### 6. After launch
+
+- [ ] Check [Mozilla Observatory](https://developer.mozilla.org/en-US/observatory)
       for A+, then submit to [hstspreload.org](https://hstspreload.org/).
 - [ ] Verify Google Search Console and Bing Webmaster Tools; submit `/sitemap-index.xml`.
-- [ ] Enable the Renovate GitHub app for dependency updates.
+- [ ] Watch for certificates issued for my domains with a free Certificate
+      Transparency alert (Cert Spotter or similar).
+- [ ] Google Alerts on my name and the three domains, to catch impersonation.

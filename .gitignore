@@ -7,3 +7,7 @@ dist/
 .DS_Store
 test-results/
 .lighthouseci/
+
+# A private OpenPGP key must never be committed; only src/pgp/public-key.asc is.
+src/pgp/*
+!src/pgp/public-key.asc

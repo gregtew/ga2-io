@@ -1,5 +1,6 @@
 import type { APIContext } from 'astro';
 import { SITE } from '../../site';
+import { encryptedEmail } from '../../lib/pgp';
 
 // RFC 9116. Regenerated on every build so Expires never goes stale while the
 // site is being deployed; it must stay under a year ahead.
@@ -9,6 +10,9 @@ export function GET(context: APIContext) {
   const policy = new URL('/security/disclosure/', context.site).href;
   const body = [
     `Contact: ${SITE.securityReport}`,
+    ...(encryptedEmail
+      ? [`Contact: mailto:${encryptedEmail}`, `Encryption: ${new URL('/pgp.asc', context.site).href}`]
+      : []),
     `Expires: ${expires.toISOString()}`,
     `Policy: ${policy}`,
     'Preferred-Languages: en',
