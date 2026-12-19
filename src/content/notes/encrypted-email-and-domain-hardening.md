@@ -7,14 +7,16 @@ tags: [security, dns, email, astro, webdev]
 project: ga2-io
 ---
 
-I wanted people to be able to send me encrypted email, and while I was at it, to lock down
-everything around my domains that could be used against me.
+ga2.io launched with a security checklist in its README: registrar lock, CAA, mail records and
+the rest of the work that happens outside the code. With the site live, it was time to work
+through it, and to widen it. I run three domains now, so the plan had to cover all of them, and I
+wanted a way for people to send me encrypted email.
 
-## The audit
+## Widening the checklist
 
-I checked DNS, the registrar and GitHub for ga2.io, gregtew.com and magicbeardcreative.com, and
-turned what I found into a checklist in the repository's README, in the order to do it. Almost
-all of it happens in account settings and DNS panels rather than in code: CAA records so only
+I checked DNS, the registrar and GitHub for ga2.io, gregtew.com and magicbeardcreative.com against
+the launch checklist, then grew it into an ordered plan for all three domains, most urgent first.
+Almost all of it happens in account settings and DNS panels rather than in code: CAA records so only
 Let's Encrypt can issue certificates, records that tell mail servers a domain sends no mail,
 auto-renewal, branch rules on `main`, and passkeys everywhere. I'll write up the details once the
 fixes are in.
@@ -27,7 +29,7 @@ means moving DNS to another host, which I've put off for now.
 Encrypted email uses OpenPGP. I make a key pair on my PC, publish the public half, and senders
 encrypt to it. Only the private half, which stays on my PC, can read the result. The mailbox
 itself will be on gregtew.com, so all my mail ends up in one place and ga2.io keeps sending and
-receiving none.
+receiving none. That mailbox is set up, with DreamHost's SPF and DKIM records already live.
 
 I didn't want to paste a fingerprint into three places and hope they matched. So the site takes one
 file, `src/pgp/public-key.asc`, and works out everything else at build time. `src/lib/pgp.ts`
