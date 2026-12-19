@@ -64,7 +64,11 @@ Another trap showed up the next morning. Thunderbird warned, on importing the se
 it "advertises an unsupported feature". GnuPG 2.4 marks new keys as accepting OCB, an encryption
 mode from the LibrePGP side of the OpenPGP split that Thunderbird can't decrypt. A sender using
 GnuPG could have picked it and sent me mail I couldn't read. `setpref` without the AEAD entries
-fixed it, and the fingerprint stayed the same, so only the published copy of the key changed.
+removed that, and the fingerprint stayed the same, so only the published copy of the key changed.
+Thunderbird still shows the warning, for a second flag that says the key understands LibrePGP's
+v5 key format. Neither `--rfc4880` nor `setpref` clears it in GnuPG 2.4 or 2.5, as far as I could
+find. It only matters if someone sends me a v5 key, which doesn't affect reading encrypted mail,
+so I've left it.
 
 One Windows trap made it into the instructions: in Windows PowerShell 5, `gpg --export > file`
 writes UTF-16, which isn't valid armor. `gpg --output` avoids it.
