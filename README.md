@@ -184,12 +184,12 @@ The build refuses a private key.
 - [x] Make the mailbox `mail@gregtew.com` (DreamHost panel, Mail; this plan
       includes hosted mail). It's my one real address, encrypted or not, and
       Thunderbird reads it over IMAP and decrypts locally.
-- [ ] Make `security@ga2.io` a forward-only address into it. Mail stays
+- [x] Make `security@ga2.io` a forward-only address into it. Mail stays
       encrypted through the forward and Thunderbird decrypts it like any other.
 - [ ] Make `inbox@gregtew.com` a forward-only address into it, for companies
       and websites, with a Thunderbird filter that moves it to its own folder.
       If it gets flooded, delete it and make another.
-- [ ] Install GnuPG and make the key, in PowerShell:
+- [x] Install GnuPG and make the key, in PowerShell:
 
       ```powershell
       winget install GnuPG.Gpg4win
@@ -200,7 +200,7 @@ The build refuses a private key.
 - [ ] Back up the private key and the revocation certificate GnuPG made (in
       `%APPDATA%\gnupg\openpgp-revocs.d`) to offline storage:
       `gpg --armor --export-secret-keys --output E:\ga2-private.asc <fingerprint>`.
-- [ ] Export the public key into the site and open a PR. Use `--output`, not
+- [x] Export the public key into the site and open a PR. Use `--output`, not
       `>`: Windows PowerShell 5 redirects as UTF-16, which isn't valid armor.
 
       ```powershell
@@ -208,7 +208,7 @@ The build refuses a private key.
       gpg --armor --export --output src\pgp\public-key.asc <fingerprint>
       ```
 
-- [ ] Add a line about encrypted email to `src/content/security/disclosure.md`.
+- [x] Add a line about encrypted email to `src/content/security/disclosure.md`.
 - [ ] After deploy, check that mail clients can find the key from the address
       alone (WKD, served by this site for `security@ga2.io`):
       `gpg --auto-key-locate clear,wkd,nodefault --locate-keys security@ga2.io`.

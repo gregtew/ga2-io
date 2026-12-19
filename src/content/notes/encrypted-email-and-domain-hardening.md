@@ -45,7 +45,8 @@ addresses from the key itself. With that it builds:
 - `Contact:` and `Encryption:` lines in `security.txt`;
 - a section on `/security/` with the address and fingerprint.
 
-With no key file, none of it is built. Nothing on the site changes until I add the key.
+With no key file, none of it is built. The key is now in place: an Ed25519 key for
+`security@ga2.io`, fingerprint `4D9F 01D7 F4AD EAE1 351A 62A9 AC01 B922 5314 9B9B`.
 
 The WKD path is the SHA-1 of the address's local part, written in z-base-32, an encoding I'd never
 met before. I tested the build against a throwaway key and compared it with GnuPG's own output:
