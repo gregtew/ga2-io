@@ -15,6 +15,7 @@ const types = {
   '.png': 'image/png',
   '.xml': 'application/xml',
   '.txt': 'text/plain; charset=utf-8',
+  '.asc': 'application/pgp-keys; charset=utf-8',
   '.wasm': 'application/wasm',
 };
 

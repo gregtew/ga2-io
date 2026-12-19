@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import { getSecurityEntries } from '../../lib/content';
+import { encryptedEmail, formatFingerprint, publicKey } from '../../lib/pgp';
 
 const entries = (await getSecurityEntries()).filter((e) => e.data.kind !== 'policy');
 const labels = { research: 'Research', lab: 'Home lab', policy: 'Policy' } as const;
@@ -29,6 +30,21 @@ const labels = { research: 'Research', lab: 'Home lab', policy: 'Policy' } as co
       </ul>
       <p>Found something in one of my sites or projects? See the <a href="/security/disclosure/">disclosure policy</a>.</p>
     </aside>
+
+    {
+      publicKey && (
+        <section class="pgp" aria-labelledby="pgp-title">
+          <h2 id="pgp-title">Send me encrypted email</h2>
+          <p>
+            Write to <a href={`mailto:${encryptedEmail}`}>{encryptedEmail}</a> and encrypt it with my{' '}
+            <a href="/pgp.asc">OpenPGP public key</a>. Most mail clients that support OpenPGP, such as
+            Thunderbird, find the key from the address alone.
+          </p>
+          <p>Check that the fingerprint matches before you trust it:</p>
+          <p class="fingerprint"><code>{formatFingerprint(publicKey.fingerprint)}</code></p>
+        </section>
+      )
+    }
 
     <h2>Write-ups</h2>
     {
@@ -70,6 +86,10 @@ const labels = { research: 'Research', lab: 'Home lab', policy: 'Policy' } as co
   }
   .rules p {
     margin: 0;
+  }
+  .fingerprint code {
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
   }
   .entries {
     list-style: none;

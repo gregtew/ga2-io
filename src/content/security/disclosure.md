@@ -2,6 +2,7 @@
 title: Vulnerability disclosure policy
 description: How to report a security problem in ga2.io, gregtew.com, magicbeardcreative.com or my projects, and what I promise in return.
 published: 2026-12-11
+updated: 2026-12-19
 kind: policy
 ---
 
@@ -14,6 +15,10 @@ repositories under [github.com/gregtew](https://github.com/gregtew).
 Report privately through
 [GitHub private vulnerability reporting](https://github.com/gregtew/ga2-io/security/advisories/new).
 Please include what you found, where, and the steps to reproduce it. A proof of concept helps.
+
+If you'd rather use email, write to [security@ga2.io](mailto:security@ga2.io) and encrypt it with
+my [OpenPGP key](/pgp.asc). Its fingerprint is
+`4D9F 01D7 F4AD EAE1 351A 62A9 AC01 B922 5314 9B9B`.
 
 Please don't open a public issue for a security problem.
 
