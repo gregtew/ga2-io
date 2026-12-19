@@ -147,13 +147,12 @@ expires 2027-03-06.
       Add other CAs only if a service needs one.
 - [ ] No-mail records on ga2.io, which sends and receives no mail:
       `MX 0 .` (null MX), `TXT "v=spf1 -all"`, `_dmarc TXT "v=DMARC1; p=reject"`.
-- [ ] gregtew.com gets my mailbox (section 4). Turn on DreamHost mail for it,
-      which adds the MX records, then add DreamHost's SPF
-      (`TXT "v=spf1 include:netblocks.dreamhost.com ~all"`), check the DKIM
-      record DreamHost publishes, and start DMARC at
-      `_dmarc TXT "v=DMARC1; p=none; rua=mailto:mail@gregtew.com"`. Tighten to
-      `quarantine`, then `reject`, once the reports look clean. (If it ends up as
-      a forward-only address, it never sends: use `v=spf1 -all` and `p=reject`.)
+- [x] gregtew.com mail records: DreamHost added MX, SPF
+      (`v=spf1 mx include:netblocks.dreamhost.com include:relay.mailchannels.net -all`)
+      and DKIM (selector `dreamhost`) when the mailbox was created.
+- [ ] gregtew.com DMARC: start at
+      `_dmarc TXT "v=DMARC1; p=none; rua=mailto:mail@gregtew.com"`, move to
+      `p=quarantine` after two weeks of clean reports, then `p=reject`.
 - [ ] Once gregtew.com's DMARC reaches `reject`, add MTA-STS (a
       `_mta-sts` TXT record plus a policy file at
       `https://mta-sts.gregtew.com/.well-known/mta-sts.txt`, mode `testing`
