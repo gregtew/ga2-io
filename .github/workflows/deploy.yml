@@ -1,34 +1,39 @@
 name: Deploy
 
-# Deploys only after CI passes on a push to main, so a broken merge never ships.
-# A manual run from the Actions tab deploys the chosen branch right away, without waiting for CI.
+# CI calls this after every check passes on a push to main (the deploy job in
+# ci.yml), so a broken merge never ships and only the tested commit deploys.
+# A manual run from the Actions tab deploys right away, without waiting for CI;
+# the production environment only accepts main.
+#
+# It used to run on workflow_run, after CI finished. That trigger runs with
+# secrets in a separate workflow and has to check out a commit named by the
+# event, which Scorecard, CodeQL and zizmor all flag as untrusted checkout.
+# Calling it from CI keeps the same order without either.
 on:
-  # zizmor flags workflow_run because it runs with secrets after untrusted code.
-  # Here it's safe: the job only runs for a successful CI run on a push to main
-  # from this repository (see the if: below), never for a PR or a fork.
-  workflow_run: # zizmor: ignore[dangerous-triggers]
-    workflows: [CI]
-    types: [completed]
-    branches: [main]
+  workflow_call:
+    secrets:
+      DEPLOY_HOST:
+        required: true
+      DEPLOY_USER:
+        required: true
+      DEPLOY_PATH:
+        required: true
+      DEPLOY_SSH_KEY:
+        required: true
+      DEPLOY_KNOWN_HOSTS:
+        required: true
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: deploy
-  cancel-in-progress: false
-
 jobs:
   deploy:
-    if: >-
-      vars.DEPLOY_ENABLED == 'true' && (
-        github.event_name == 'workflow_dispatch' || (
-          github.event.workflow_run.conclusion == 'success' &&
-          github.event.workflow_run.event == 'push' &&
-          github.event.workflow_run.head_repository.full_name == github.repository
-        )
-      )
+    if: vars.DEPLOY_ENABLED == 'true'
+    # One deploy at a time, and never cancel one halfway through an upload.
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
@@ -37,8 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Deploy the exact commit CI tested, not whatever main is now.
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          # Called from CI, github.sha is the commit CI just tested.
           persist-credentials: false
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
