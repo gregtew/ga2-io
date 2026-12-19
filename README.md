@@ -261,8 +261,10 @@ above). These settings make the checks count.
 - [ ] Limit the `production` environment to `main` (Settings, Environments,
       production, Deployment branches and tags, "Selected branches and tags",
       add `main`). Without it, a manual Deploy run can ship any branch.
-- [ ] Turn on secret scanning, push protection and Dependabot alerts
-      (Settings, Advanced Security). All free on a public repository. Leave
+- [ ] Turn on the dependency graph, Dependabot alerts, secret scanning and
+      push protection (Settings, Advanced Security). All free on a public
+      repository. The `dependency-review` check fails until the dependency
+      graph is on. Leave
       CodeQL's "default setup" off: `codeql.yml` is the advanced setup, and
       the two can't run together.
 - [ ] Actions settings (Settings, Actions, General): "Require actions to be
