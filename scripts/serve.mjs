@@ -2,7 +2,7 @@
 // Content-Security-Policy headers as public/.htaccess,
 // so a CSP violation fails tests here before it reaches production.
 import { createServer } from 'node:http';
-import { readFile, stat } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 
 const root = new URL('../dist/', import.meta.url).pathname;
@@ -29,8 +29,16 @@ export function serve(port = 4321) {
     let file = join(root, path);
     if (!file.startsWith(root)) return res.writeHead(400).end();
     try {
-      if ((await stat(file)).isDirectory()) file = join(file, 'index.html');
-      const body = await readFile(file);
+      // Read first and fall back to index.html on a directory, rather than
+      // checking with stat() and then reading (a check-then-use race).
+      let body;
+      try {
+        body = await readFile(file);
+      } catch (err) {
+        if (err.code !== 'EISDIR') throw err;
+        file = join(file, 'index.html');
+        body = await readFile(file);
+      }
       res.writeHead(200, {
         'Content-Type': types[extname(file)] ?? 'application/octet-stream',
         'Content-Security-Policy': csp,
