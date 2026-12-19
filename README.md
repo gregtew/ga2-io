@@ -109,6 +109,29 @@ the security headers, HTTPS and www redirects, and caching rules.
 Moving to AWS later only changes this workflow and the headers (a CloudFront response
 headers policy); content and URLs stay the same.
 
+## Security checks
+
+Every PR and push to `main` runs these, besides the build, accessibility and
+CSP checks in `ci.yml`:
+
+| Check | Workflow | What it catches |
+| --- | --- | --- |
+| `npm audit` | `ci.yml` | A high-severity advisory in an installed package |
+| Dependency review | `security.yml` (PRs only) | A PR that adds a package with a known high or critical vulnerability |
+| zizmor | `security.yml` | Insecure workflows: template injection, leaked credentials, unpinned actions, broad permissions |
+| CodeQL | `codeql.yml` (also weekly) | Security bugs in the TypeScript, scripts and workflows (CodeQL can't read PHP) |
+| OpenSSF Scorecard | `scorecard.yml` (main and weekly) | Weak supply-chain practices; the score is public on scorecard.dev |
+
+Findings from CodeQL and Scorecard appear in the repository's Security tab,
+under Code scanning. To run zizmor locally in PowerShell:
+
+```powershell
+winget install astral-sh.uv
+uvx zizmor .github/workflows
+```
+
+Reports of a vulnerability go through `SECURITY.md`.
+
 ## Launch checklist (outside this repo)
 
 Everything here happens in an account or a DNS panel, not in code. It's in
@@ -116,7 +139,7 @@ order, most urgent first. Ticked items were confirmed live on 2026-12-19.
 
 ### 1. Fix first
 
-- [ ] **Turn on GitHub private vulnerability reporting** (repository Settings,
+- [x] **Turn on GitHub private vulnerability reporting** (repository Settings,
       Security, "Private vulnerability reporting"). The disclosure policy and
       `security.txt` both send reporters to it.
 - [ ] Passkeys or hardware security keys on GitHub, DreamHost, and the email
@@ -224,13 +247,32 @@ The build refuses a private key.
 
 ### 5. GitHub (pushing to `main` deploys to production)
 
-- [ ] A branch ruleset on `main`: require a pull request and the CI check,
-      block force pushes and deletion.
-- [ ] Limit the deploy environment to the `main` branch (Settings,
-      Environments, Deployment branches).
+The workflows in `.github/workflows` do the checking (see "Security checks"
+above). These settings make the checks count.
+
+- [ ] A branch ruleset on `main` (Settings, Rules, Rulesets, New branch
+      ruleset; target the default branch). Turn on "Restrict deletions",
+      "Block force pushes", "Require a pull request before merging" with 0
+      required approvals (a solo owner can't approve their own PRs), and
+      "Require status checks to pass" with `build-and-check`, `zizmor`,
+      `dependency-review`, `Analyze (actions)` and
+      `Analyze (javascript-typescript)`. Add "Require code scanning results"
+      for CodeQL too. Leave the bypass list empty.
+- [ ] Limit the `production` environment to `main` (Settings, Environments,
+      production, Deployment branches and tags, "Selected branches and tags",
+      add `main`). Without it, a manual Deploy run can ship any branch.
 - [ ] Turn on secret scanning, push protection and Dependabot alerts
-      (Settings, Advanced Security).
-- [ ] Enable the Renovate GitHub app for dependency updates.
+      (Settings, Advanced Security). All free on a public repository. Leave
+      CodeQL's "default setup" off: `codeql.yml` is the advanced setup, and
+      the two can't run together.
+- [ ] Actions settings (Settings, Actions, General): "Require actions to be
+      pinned to a full-length commit SHA", and under Workflow permissions,
+      "Read repository contents and packages permissions" with "Allow GitHub
+      Actions to create and approve pull requests" off.
+- [ ] Install the [Renovate GitHub app](https://github.com/apps/renovate) on
+      this repository only. `renovate.json` is ready, but no Renovate PR has
+      ever opened, so nothing is updating the dependencies or the pinned
+      action SHAs yet.
 
 ### 6. After launch
 
