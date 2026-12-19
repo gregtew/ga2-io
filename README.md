@@ -151,12 +151,14 @@ expires 2027-03-06.
       (`v=spf1 mx include:netblocks.dreamhost.com include:relay.mailchannels.net -all`)
       and DKIM (selector `dreamhost`) when the mailbox was created.
 - [ ] gregtew.com DMARC: start at
-      `_dmarc TXT "v=DMARC1; p=none; rua=mailto:mail@gregtew.com"`, move to
+      `_dmarc TXT "v=DMARC1; p=none; rua=mailto:dmarc@gregtew.com"`, move to
       `p=quarantine` after two weeks of clean reports, then `p=reject`.
+      `dmarc@gregtew.com` is a forward-only address into the mailbox, so the
+      address in public DNS can be swapped without touching the real one.
 - [ ] Once gregtew.com's DMARC reaches `reject`, add MTA-STS (a
       `_mta-sts` TXT record plus a policy file at
       `https://mta-sts.gregtew.com/.well-known/mta-sts.txt`, mode `testing`
-      first) and TLS reporting (`_smtp._tls TXT "v=TLSRPTv1; rua=mailto:mail@gregtew.com"`),
+      first) and TLS reporting (`_smtp._tls TXT "v=TLSRPTv1; rua=mailto:dmarc@gregtew.com"`),
       so other servers refuse to deliver my mail over unencrypted connections.
 - [ ] The baseline for every domain I own, now or later, including parked
       ones: transfer lock, auto-renew, CAA, and either full mail records or the
