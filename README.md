@@ -147,8 +147,10 @@ expires 2027-03-06.
       Add other CAs only if a service needs one.
 - [ ] ga2.io mail records: `security@ga2.io` is a forward-only address
       (section 4), so ga2.io keeps the MX, SPF and DKIM records DreamHost adds
-      for it. Add `_dmarc TXT "v=DMARC1; p=none; rua=mailto:dmarc@gregtew.com"`
-      and tighten it on the same schedule as gregtew.com.
+      for it (MX and DKIM are live). Add the same SPF as gregtew.com, plus
+      `_dmarc TXT "v=DMARC1; p=none; rua=mailto:dmarc@gregtew.com"`, tightened
+      on the same schedule. Because the reports go to another domain,
+      gregtew.com also needs `ga2.io._report._dmarc TXT "v=DMARC1"` to accept them.
 - [x] gregtew.com mail records: DreamHost added MX, SPF
       (`v=spf1 mx include:netblocks.dreamhost.com include:relay.mailchannels.net -all`)
       and DKIM (selector `dreamhost`) when the mailbox was created.
