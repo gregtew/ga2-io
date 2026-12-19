@@ -2,6 +2,7 @@
 title: Encrypted email and a domain security audit
 description: How ga2.io publishes an OpenPGP key from one file at build time, and the checklist I made to lock down my domains.
 published: 2026-12-19
+updated: 2026-12-19
 kind: build-log
 tags: [security, dns, email, astro, webdev]
 project: ga2-io
@@ -58,6 +59,12 @@ The worst thing this feature could do is publish a private key. The build now fa
 has a private key armor header or any secret-key packet in it, and `.gitignore` ignores everything
 in `src/pgp/` except `public-key.asc`. I checked both failure paths with the throwaway key,
 including one with a public-key header pasted over the private key.
+
+Another trap showed up the next morning. Thunderbird warned, on importing the secret key, that
+it "advertises an unsupported feature". GnuPG 2.4 marks new keys as accepting OCB, an encryption
+mode from the LibrePGP side of the OpenPGP split that Thunderbird can't decrypt. A sender using
+GnuPG could have picked it and sent me mail I couldn't read. `setpref` without the AEAD entries
+fixed it, and the fingerprint stayed the same, so only the published copy of the key changed.
 
 One Windows trap made it into the instructions: in Windows PowerShell 5, `gpg --export > file`
 writes UTF-16, which isn't valid armor. `gpg --output` avoids it.
