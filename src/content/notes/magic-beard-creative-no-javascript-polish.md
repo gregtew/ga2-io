@@ -1,6 +1,6 @@
 ---
 title: Making a no-JavaScript site hold up under NoScript
-description: The site's no-JS fallbacks never ran under NoScript, because the browser still said scripting was on. A one-line flag fixed it, and the scroll story became clickable.
+description: NoScript skipped the site's no-JS fallbacks because the browser still reported scripting on. A one-line flag fixed it, and the scroll story became clickable.
 published: 2026-12-19
 kind: build-log
 tags: [webdev, accessibility, css, progressive-enhancement]
