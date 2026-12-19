@@ -28,6 +28,10 @@ then read it. That's a check-then-use race. It only ever runs in CI against `dis
 could exploit it, but the fix was three lines: read the file, and fall back to `index.html` when
 the read fails because it's a folder.
 
+**No license.** Scorecard's License check scored 0 because the repository had no license file,
+which meant all rights reserved: public to read, but nobody could legally reuse any of it. The code
+is now MIT and the writing CC BY 4.0, so people can reuse both as long as they credit me.
+
 ## Dismissed, with a reason
 
 Dependabot raised three medium alerts in `css-what`, pulled in by SVGO, which Astro uses at build
