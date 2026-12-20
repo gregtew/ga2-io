@@ -1,5 +1,5 @@
 // Accessibility and CSP check for every built page.
-// Runs axe-core (WCAG 2.2 A/AA rules) in light and dark themes and fails on
+// Runs axe-core (WCAG 2.2 A/AA rules plus best practices) in light and dark themes and fails on
 // any violation, CSP report or console error. Run after `npm run build`.
 import { chromium } from 'playwright';
 import { AxeBuilder } from '@axe-core/playwright';
@@ -74,7 +74,8 @@ for (const scheme of ['light', 'dark']) {
     await page.goto(path.startsWith('http') ? path : base + path, { waitUntil: 'networkidle' });
 
     const { violations } = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      // best-practice adds heading order, landmark and region rules beyond WCAG.
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
       .analyze();
     for (const v of violations) {
       problems.push(`axe ${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`);

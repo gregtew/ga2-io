@@ -4,8 +4,11 @@ import FormattedDate from './FormattedDate.astro';
 
 interface Props {
   notes: CollectionEntry<'notes'>[];
+  /** Heading level for each note title: one below the heading above the list. */
+  level?: 2 | 3;
 }
-const { notes } = Astro.props;
+const { notes, level = 3 } = Astro.props;
+const Heading = `h${level}` as const;
 const kindLabel: Record<string, string> = {
   'build-log': 'Build log',
   'write-up': 'Write-up',
@@ -22,9 +25,9 @@ const kindLabel: Record<string, string> = {
         <p class="meta">
           <FormattedDate date={note.data.published} /> · <span>{kindLabel[note.data.kind]}</span>
         </p>
-        <h3>
+        <Heading class="title">
           <a href={`/notes/${note.id}/`}>{note.data.title}</a>
-        </h3>
+        </Heading>
         <p class="desc">{note.data.description}</p>
       </li>
     ))
@@ -39,7 +42,7 @@ const kindLabel: Record<string, string> = {
     display: grid;
     gap: var(--space-4);
   }
-  h3 {
+  .title {
     margin: 0 0 var(--space-1);
     font-size: 1.15rem;
   }

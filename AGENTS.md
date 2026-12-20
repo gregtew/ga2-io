@@ -12,15 +12,19 @@ Node 22 (`.nvmrc`).
 npm ci
 npm run dev                        # http://localhost:4321 (no search: it needs PHP)
 npm run build                      # astro check + build to dist/
+npm run test:seo                   # after a build: titles, descriptions, canonicals, sitemap, links
 npm run test:a11y                  # after a build: axe, CSP, one-h1 and search checks
+npm test                           # test:seo then test:a11y
+npm run test:lighthouse            # after a build: Lighthouse scores and budgets (about 3 minutes)
 php -S localhost:8000 -t dist      # after a build: try /search/?q=astro
 ```
 
 `test:a11y` needs Chromium. Run `npx playwright install chromium`, or set
-`CHROMIUM_PATH` to an installed Chrome. Without PHP it skips the search checks
-unless `REQUIRE_PHP=1` (CI sets it).
+`CHROMIUM_PATH` to an installed Chrome (`test:lighthouse` reads `CHROME_PATH`).
+Without PHP it skips the search checks unless `REQUIRE_PHP=1` (CI sets it).
 
-Before you open a PR, `npm run build` and `npm run test:a11y` must both pass.
+Before you open a PR, `npm run build` and `npm test` must pass. Also run
+`npm run test:lighthouse` when you change a layout, component, style or image.
 
 ## Hard rules
 
@@ -63,11 +67,18 @@ Don't rename a published entry's file. If a URL must move, add a 301 in
 Use the color tokens in `src/styles/global.css`. A new color becomes a token in
 both themes, with its contrast ratio added to the comment at the top of that file.
 
+**SEO and performance are checked too.** `scripts/seo.mjs` and Lighthouse
+(`lighthouserc.json`: performance 95, and 100 in accessibility, best practices
+and SEO) fail CI on a missing or duplicate title or description, a bad
+canonical, a broken internal link or `#fragment`, an image without
+`width`/`height`, or a page over budget. Use the `site-quality` skill when you
+change a page, layout, component, style, image or entry. Don't lower a
+threshold or skip a check to get green.
+
 **GitHub Actions:** pin every action to a full commit SHA with a version comment,
 keep `permissions: contents: read` and `persist-credentials: false`. Every push
 to `main` deploys once CI passes on it and `DEPLOY_ENABLED` is set, so `main` is
-production. Never
-read, print or change the deploy secrets.
+production. Never read, print or change the deploy secrets.
 
 **Dependencies:** ask before adding any npm package. CI fails on a high-severity
 `npm audit` finding, and Renovate handles updates.

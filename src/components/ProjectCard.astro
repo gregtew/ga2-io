@@ -2,14 +2,17 @@
 import type { CollectionEntry } from 'astro:content';
 interface Props {
   project: CollectionEntry<'projects'>;
+  /** Heading level for the title: one below the heading above the cards. */
+  level?: 2 | 3;
 }
-const { project } = Astro.props;
+const { project, level = 3 } = Astro.props;
+const Heading = `h${level}` as const;
 const { title, description, status, stack } = project.data;
 ---
 
 <article class="card">
   <p class="status"><span class="visually-hidden">Status: </span>{status}</p>
-  <h3><a href={`/projects/${project.id}/`}>{title}</a></h3>
+  <Heading class="title"><a href={`/projects/${project.id}/`}>{title}</a></Heading>
   <p class="desc">{description}</p>
   <ul class="stack" aria-label="Stack">
     {stack.map((s) => <li class="tag">{s}</li>)}
@@ -26,7 +29,7 @@ const { title, description, status, stack } = project.data;
     flex-direction: column;
     gap: var(--space-2);
   }
-  h3 {
+  .title {
     margin: 0;
     font-size: 1.2rem;
   }

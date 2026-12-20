@@ -2,7 +2,7 @@
 
 Skills from other repositories are copied here verbatim at a reviewed commit,
 so an upstream change can't reach this repository without a diff in a PR.
-`write-entry` and `ga2-log` are local and are not listed here.
+`write-entry`, `ga2-log` and `site-quality` are local and are not listed here.
 
 | Skill | Source | Commit | License |
 | --- | --- | --- | --- |

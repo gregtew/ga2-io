@@ -40,7 +40,15 @@ const jsonLd = [
 ];
 ---
 
-<Base title={title} description={description} type="article" canonical={canonical} jsonLd={jsonLd}>
+<Base
+  title={title}
+  description={description}
+  type="article"
+  canonical={canonical}
+  published={published}
+  modified={updated}
+  jsonLd={jsonLd}
+>
   <article class="container">
     <header>
       <nav aria-label="Breadcrumb" class="eyebrow"><a href="/notes/">Notes</a> /</nav>
