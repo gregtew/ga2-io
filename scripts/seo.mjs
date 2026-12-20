@@ -120,8 +120,9 @@ for (const file of htmlFiles) {
   const ogUrl = meta(head, 'property', 'og:url')[0];
   if (ogUrl && page.canonical && ogUrl !== page.canonical) fail(url, `og:url ${ogUrl} differs from canonical ${page.canonical}`);
   const ogImage = meta(head, 'property', 'og:image')[0];
-  if (ogImage?.startsWith(SITE) && !(await resolvePath(new URL(ogImage).pathname)))
-    fail(url, `og:image ${ogImage} is not in dist/`);
+  const ogImageUrl = URL.parse(ogImage ?? '');
+  if (!ogImageUrl || ogImageUrl.origin !== SITE) fail(url, `og:image is not an absolute ${SITE} URL: ${ogImage}`);
+  else if (!(await resolvePath(ogImageUrl.pathname))) fail(url, `og:image ${ogImage} is not in dist/`);
 
   for (const m of html.matchAll(/<script\b[^>]*type\s*=\s*"application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
     try {
@@ -163,9 +164,9 @@ for (const [, loc] of sitemapIndex.matchAll(/<loc>([^<]+)<\/loc>/g)) {
 }
 if (!sitemapUrls.size) fail('/sitemap-index.xml', 'no URLs found');
 for (const u of sitemapUrls) {
-  const path = u.slice(SITE.length);
-  const p = pages.get(path);
-  if (!u.startsWith(SITE + '/')) fail('sitemap', `${u} is not on ${SITE}`);
+  const loc = URL.parse(u);
+  const p = loc && pages.get(loc.pathname);
+  if (!loc || loc.origin !== SITE) fail('sitemap', `${u} is not on ${SITE}`);
   else if (!p) fail('sitemap', `${u} has no page in dist/`);
   else if (p.noindex) fail('sitemap', `${u} is noindex but listed`);
   else if (p.canonical !== u) fail('sitemap', `${u} is listed but its canonical is ${p.canonical}`);
