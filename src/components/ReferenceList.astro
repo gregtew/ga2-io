@@ -1,0 +1,51 @@
+---
+// A list of reference pages: title, primer or deep dive, and description.
+import type { ReferencePage } from '../lib/content';
+import { isPrimer } from '../lib/content';
+
+interface Props {
+  pages: ReferencePage[];
+  /** Heading level for each page's title. */
+  level?: 2 | 3 | 4;
+}
+const { pages, level = 3 } = Astro.props;
+const H = `h${level}` as 'h2' | 'h3' | 'h4';
+---
+
+<ul class="ref-list">
+  {
+    pages.map((p) => (
+      <li>
+        <H class="ref-title">
+          <a href={`/reference/${p.id}/`}>{p.data.title}</a>
+        </H>
+        <p class="ref-meta">{isPrimer(p.id) ? 'Primer' : 'Deep dive'}</p>
+        <p class="ref-desc">{p.data.description}</p>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .ref-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+    max-width: var(--measure);
+  }
+  .ref-title {
+    margin: 0 0 var(--space-1);
+    font-size: 1.1rem;
+  }
+  .ref-meta {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .ref-desc {
+    margin: 0;
+    color: var(--muted);
+  }
+</style>

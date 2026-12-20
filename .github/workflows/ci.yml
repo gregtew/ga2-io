@@ -51,6 +51,28 @@ jobs:
       - name: Lighthouse
         run: npm run test:lighthouse
 
+  # Other repositories send entries as PRs from ga2-sync/<label> branches. They
+  # may add notes, project pages and security entries only: Reference pages and
+  # everything else come from work on ga2.io itself.
+  sync-scope:
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'ga2-sync/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Sync PRs change only notes, projects and security entries
+        run: |
+          set -euo pipefail
+          # HEAD is GitHub's merge commit; its first parent is main.
+          bad=$(git diff --name-only HEAD^1 HEAD | grep -Ev '^src/content/(notes|projects|security)/' || true)
+          if [ -n "$bad" ]; then
+            echo "::error::A ga2-sync PR can't change these files:"; echo "$bad"; exit 1
+          fi
+
   deploy:
     needs: build-and-check
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

@@ -96,8 +96,14 @@ production. Never read, print or change the deploy secrets.
   up after the event closes, and the same rule applies to them.
 - ga2.io, gregtew.com and magicbeardcreative.com share links and conventions,
   never code. Each post has one home. Set `canonical` when it lives elsewhere.
-- Search indexes notes, projects, security entries and top-level
-  `src/pages/*.md` pages only.
+- Search indexes notes, projects, security entries, reference pages and
+  top-level `src/pages/*.md` pages only.
+- Reference pages (`src/content/reference/`) are evergreen cheat sheets.
+  `<topic>.md` is a topic's primer and `<topic>/<page>.md` a deep dive under
+  it; the build fails on a deep dive without its primer. Bump `reviewed` when
+  you revise one. Reference material comes only from work on ga2.io itself,
+  never from another repository's sync, and CI fails a `ga2-sync/` PR that
+  touches it.
 - This repository documents its own work. When a PR changes how the site works
   (a feature, a fix that took digging, a decision, something that failed), add
   or update a note with `project: ga2-io` in the same PR, using the `ga2-log`

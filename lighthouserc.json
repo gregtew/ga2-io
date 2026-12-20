@@ -9,6 +9,7 @@
         "http://localhost/projects/ga2-io/",
         "http://localhost/archive/",
         "http://localhost/security/disclosure/",
+        "http://localhost/reference/email/security/",
         "http://localhost/tools/"
       ],
       "numberOfRuns": 3,

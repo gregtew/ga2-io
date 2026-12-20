@@ -58,4 +58,31 @@ const security = defineCollection({
   }),
 });
 
-export const collections = { notes, projects, security };
+// Evergreen cheat sheets, grouped by topic. A file at the top level
+// (reference/email.md) is a topic's primer and its hub; a file in a folder
+// (reference/email/security.md) is a deep dive under the primer of that name.
+// Unlike notes, these are revised in place, so they carry a review date
+// instead of a publish date.
+const referencePages = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/reference' }),
+  schema: z.object({
+    title: z.string().max(70),
+    description: z.string().max(160),
+    // When the page was last checked against the current state of things.
+    reviewed: z.coerce.date(),
+    // The TL;DR box at the top: two to five one-line takeaways.
+    tldr: z.array(z.string()).min(2).max(5),
+    // Key terms, shown as a definition list under the TL;DR.
+    terms: z.array(z.object({ term: z.string(), definition: z.string() })).default([]),
+    // Pages to read first. A deep dive with none points at its topic's primer.
+    buildsOn: z.array(reference('reference')).default([]),
+    // Pages on other topics worth reading next.
+    related: z.array(reference('reference')).default([]),
+    // Sort order among the primers, or among a primer's deep dives.
+    order: z.number().int().default(0),
+    tags: z.array(z.string()).default([]),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { notes, projects, security, reference: referencePages };

@@ -15,12 +15,16 @@ function pageInfo() {
     ['src/content/notes', '/notes/'],
     ['src/content/projects', '/projects/'],
     ['src/content/security', '/security/'],
+    ['src/content/reference', '/reference/'],
     ['src/pages', '/'],
   ];
   for (const [dir, prefix] of sources) {
-    for (const file of readdirSync(dir).filter((f) => /\.mdx?$/.test(f))) {
+    // Recursive for reference/<topic>/<page>.md; the separator is a backslash on Windows.
+    const files = readdirSync(dir, { recursive: true, encoding: 'utf8' }).map((f) => f.replaceAll('\\', '/'));
+    for (const file of files.filter((f) => /\.mdx?$/.test(f) && !(dir === 'src/pages' && f.includes('/')))) {
       const front = readFileSync(`${dir}/${file}`, 'utf8').split(/^---$/m)[1] ?? '';
-      const date = field(front, 'updated') ?? field(front, 'published') ?? field(front, 'started');
+      const date =
+        field(front, 'updated') ?? field(front, 'reviewed') ?? field(front, 'published') ?? field(front, 'started');
       info.set(`https://ga2.io${prefix}${file.replace(/\.mdx?$/, '')}/`, {
         lastmod: date ? new Date(date).toISOString() : undefined,
         canonical: field(front, 'canonical'),
