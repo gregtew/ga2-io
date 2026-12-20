@@ -1,7 +1,7 @@
 ---
 layout: ../layouts/Page.astro
 title: Accessibility
-description: ga2.io aims to meet WCAG 2.2 level AA.
+description: How ga2.io meets WCAG 2.2 level AA, how every build is tested, and how to report a barrier.
 updated: 2026-12-11
 ---
 
@@ -13,8 +13,9 @@ This site targets [WCAG 2.2](https://www.w3.org/TR/WCAG22/) level AA. In practic
 - No autoplaying motion; animation respects your reduced-motion setting.
 - Every page works without JavaScript; the site runs none.
 
-Every page template is checked with [axe-core](https://github.com/dequelabs/axe-core) on each
-change, and I test with a keyboard and a screen reader before big releases.
+Every page is checked with [axe-core](https://github.com/dequelabs/axe-core) in both the light
+and dark themes, and key pages with Lighthouse, on each change. I also test with a keyboard and
+a screen reader before big releases.
 
 ## Found a problem?
 

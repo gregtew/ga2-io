@@ -32,7 +32,9 @@ you create a security write-up or a `ctf` note, confirm:
 ## 3. Front matter
 
 The schema is in `src/content.config.ts`, and the build fails on a mismatch.
-Titles are 70 characters at most and descriptions 160. Dates are `YYYY-MM-DD`.
+Titles are 70 characters at most. Descriptions are one sentence of 50 to 160
+characters, and both must be unique across the site (`npm run test:seo`
+checks). Dates are `YYYY-MM-DD`.
 
 Note:
 
@@ -129,10 +131,11 @@ Two site exceptions apply: parentheses are fine, and first person stays.
 
 ```sh
 npm run build
-npm run test:a11y
+npm test
 ```
 
-To confirm search finds the entry, run `php -S localhost:8000 -t dist` and open
+`npm test` runs the SEO and link check, then the accessibility check. The
+`site-quality` skill explains each failure message. To confirm search finds the entry, run `php -S localhost:8000 -t dist` and open
 `/search/?q=<a word from the title>`.
 
 Commit with a subject like `Add note: <title>`.

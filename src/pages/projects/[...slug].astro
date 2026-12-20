@@ -18,6 +18,8 @@ const { title, description, status, started, updated, stack, repo, demo } = proj
 const body = project.body ?? '';
 const notes = (await getProjectNotes(project.id)).filter((n) => !body.includes(`/notes/${n.id}/`));
 const url = new URL(`/projects/${project.id}/`, Astro.site).href;
+// The ga2.io project shares its name with the site, so its <title> would
+// match the home page's. Search engines treat duplicate titles as one page.
 
 const jsonLd = [
   {
@@ -40,7 +42,14 @@ const jsonLd = [
 ];
 ---
 
-<Base title={title} description={description} type="article" jsonLd={jsonLd}>
+<Base
+  title={title === SITE.name ? `${title} project` : title}
+  description={description}
+  type="article"
+  published={started}
+  modified={updated}
+  jsonLd={jsonLd}
+>
   <article class="container">
     <nav aria-label="Breadcrumb" class="eyebrow"><a href="/projects/">Projects</a> /</nav>
     <h1>{title}</h1>

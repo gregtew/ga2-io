@@ -12,7 +12,10 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test:a11y": "node scripts/a11y.mjs"
+    "test": "npm run test:seo && npm run test:a11y",
+    "test:seo": "node scripts/seo.mjs",
+    "test:a11y": "node scripts/a11y.mjs",
+    "test:lighthouse": "npx --yes @lhci/cli@0.17.0 autorun"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

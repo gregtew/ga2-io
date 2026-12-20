@@ -15,8 +15,9 @@ Needs Node 22.
 ```sh
 npm ci
 npm run dev        # http://localhost:4321
-npm run build      # type-check and build to dist/
-npm run test:a11y  # axe-core + CSP checks on every built page (after a build)
+npm run build            # type-check and build to dist/
+npm test                 # after a build: SEO/link check, then axe-core + CSP checks
+npm run test:lighthouse  # after a build: Lighthouse scores and performance budget
 ```
 
 `npm run test:a11y` serves `dist/` with the same Content-Security-Policy as
@@ -108,6 +109,30 @@ the security headers, HTTPS and www redirects, and caching rules.
 
 Moving to AWS later only changes this workflow and the headers (a CloudFront response
 headers policy); content and URLs stay the same.
+
+## Quality checks
+
+CI runs these on every PR and push to `main`, after the build. All of them read
+the built `dist/`, so run `npm run build` first.
+
+| Check | Command | What it catches |
+| --- | --- | --- |
+| SEO and links | `npm run test:seo` | Missing or duplicate titles and descriptions, descriptions outside 50 to 160 characters, a bad canonical, missing Open Graph tags, broken JSON-LD, images without width and height, sitemap entries that are noindex or not canonical, broken internal links and `#fragments`, links that miss the trailing slash |
+| Accessibility | `npm run test:a11y` | axe-core WCAG 2.2 A/AA and best-practice rules on every page in light and dark themes, one `h1` per page, any executable `<script>`, CSP violations, console errors, and hostile search queries |
+| Lighthouse | `npm run test:lighthouse` | Performance 95 or more and 100 in accessibility, best practices and SEO on seven key pages (mobile, three runs each), plus budgets: LCP under 2 s, CLS under 0.1, TBT under 200 ms, under 500 KB per page and no third-party requests |
+
+`test:a11y` and `test:lighthouse` need Chromium. In PowerShell, point them at
+an installed Chrome:
+
+```powershell
+$env:CHROMIUM_PATH = "C:\Program Files\Google\Chrome\Application\chrome.exe"  # test:a11y
+$env:CHROME_PATH = $env:CHROMIUM_PATH  # test:lighthouse
+npm run build; npm test; npm run test:lighthouse
+```
+
+AI agents get the same rules before CI does: `AGENTS.md` lists them, and the
+`site-quality` skill (`.claude/skills/site-quality/`) is the checklist an agent
+follows when it changes a page, a layout or content.
 
 ## Security checks
 
