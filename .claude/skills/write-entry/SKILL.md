@@ -12,6 +12,8 @@ description: Add or edit a ga2.io note, project page, security write-up or plain
 | Note | `src/content/notes/<slug>.md` | `kind`: build-log, write-up, ctf, review, til |
 | Project | `src/content/projects/<slug>.md` | `status`: active, maintained, archived, idea |
 | Security write-up | `src/content/security/<slug>.md` | `kind`: research, lab, policy |
+| Reference primer | `src/content/reference/<topic>.md` | none |
+| Reference deep dive | `src/content/reference/<topic>/<slug>.md` | none |
 | Plain page | `src/pages/<name>.md` | none |
 
 The file name is the URL, so it is permanent once published. Use short,
@@ -87,6 +89,34 @@ disclosure:
 
 `disclosure` is required for `research` and not used for `lab` or `policy`.
 `cve` is optional.
+
+Reference page (primer or deep dive):
+
+```yaml
+---
+title: Email security
+description: One sentence on what the cheat sheet covers.
+reviewed: 2026-12-20
+tldr:
+  - Two to five one-line takeaways.
+  - They render as the TL;DR box at the top.
+terms:
+  - term: DMARC
+    definition: One plain sentence.
+buildsOn: [email]   # optional: a deep dive defaults to its topic's primer
+related: [ai]       # optional: pages on other topics
+order: 1            # optional: sort order within the topic
+tags: [email, security]
+---
+```
+
+A reference page is revised in place, not dated: change `reviewed` when you
+check it again. The layout prints the TL;DR, the key terms, "Start here",
+"Go deeper" and "Related" from the front matter, so don't repeat them in the
+body. Body sections that every page should have, in this order where they fit:
+the explanation, `## Commands and records` (copyable snippets, with PowerShell
+next to `sh` where they differ), `## Common mistakes`, and
+`## How AI changes this`, which ends with a link to `/reference/ai/`.
 
 Plain page:
 

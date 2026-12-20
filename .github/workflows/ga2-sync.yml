@@ -7,7 +7,9 @@ name: Sync ga2.io entries
 # (by default ga2/src/content/...). This workflow copies that folder onto main,
 # pushes it to the branch ga2-sync/<label> and opens or updates one PR for it.
 # It only adds and changes files under src/content/{notes,projects,security}:
-# it never deletes anything, because published URLs are permanent.
+# it never deletes anything, because published URLs are permanent. Reference
+# pages (src/content/reference) come only from work on ga2.io itself, so other
+# repositories can't send them; the sync-scope job in ci.yml checks that too.
 #
 # The caller template is .claude/skills/ga2-log/templates/ga2-sync.yml.
 

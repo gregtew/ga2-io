@@ -6,7 +6,7 @@ started: 2026-12-11
 stack: [Astro, TypeScript, Markdown, PHP, GitHub Actions]
 repo: https://github.com/gregtew/ga2-io
 featured: true
-updated: 2026-12-14
+updated: 2026-12-20
 ---
 
 ## The problem
@@ -28,6 +28,9 @@ pointing other security people at.
   with 301 redirects in an afternoon.
 - **Self-documenting.** My other projects write their own entries here and send them as pull
   requests. How that works is in [Logging work from every repository](/notes/logging-work-from-every-repo/).
+- **Reference pages.** Alongside the dated notes, a [Reference](/reference/) section holds
+  cheat sheets I revise in place: a primer per topic with deeper pages under it, linked to each
+  other at build time.
 
 ## What went wrong
 

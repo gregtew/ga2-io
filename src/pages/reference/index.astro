@@ -1,0 +1,49 @@
+---
+import Base from '../../layouts/Base.astro';
+import ReferenceList from '../../components/ReferenceList.astro';
+import { getReferencePages, isPrimer } from '../../lib/content';
+
+const pages = await getReferencePages();
+const primers = pages.filter((p) => isPrimer(p.id));
+---
+
+<Base
+  title="Reference"
+  description="Cheat sheets on email, the SDLC, application security and AI: a primer for each topic, with deeper pages under it."
+>
+  <div class="container">
+    <h1>Reference</h1>
+    <p class="lede">
+      Cheat sheets I keep up to date. Each topic starts with a primer, and the deeper pages under it
+      assume you've read it.
+    </p>
+
+    {
+      primers.map((primer) => {
+        const dives = pages.filter((p) => p.id.startsWith(`${primer.id}/`));
+        return (
+          <section class="topic" aria-labelledby={`topic-${primer.id}`}>
+            <h2 id={`topic-${primer.id}`}>
+              <a href={`/reference/${primer.id}/`}>{primer.data.title}</a>
+            </h2>
+            <p class="desc">{primer.data.description}</p>
+            {dives.length > 0 && <ReferenceList pages={dives} level={3} />}
+          </section>
+        );
+      })
+    }
+  </div>
+</Base>
+
+<style>
+  .topic {
+    max-width: var(--measure);
+    padding-top: var(--space-2);
+  }
+  .topic h2 {
+    margin-bottom: var(--space-1);
+  }
+  .desc {
+    color: var(--muted);
+  }
+</style>

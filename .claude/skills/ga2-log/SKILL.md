@@ -184,7 +184,9 @@ Then send it to ga2-io the first way that works:
    to a cloud session). Use the branch `ga2-sync/<label>`:
    - If it exists, start from it. Otherwise start from `main`.
    - Copy every file under `ga2/src/content/` to the same path under
-     `src/content/`. Don't touch anything else, and never delete.
+     `src/content/`. Don't touch anything else, and never delete. Only
+     `notes/`, `projects/` and `security/` can be synced: CI fails a sync PR
+     that changes anything else.
    - Commit with the subject `Sync entries from <label>`, push, and open a PR
      against `main` titled the same, or update the open one. Say in the body
      which repository the entries came from (for a private one, just the

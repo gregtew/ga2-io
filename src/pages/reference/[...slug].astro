@@ -1,0 +1,189 @@
+---
+import { getEntries, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
+import ReferenceList from '../../components/ReferenceList.astro';
+import { getReferencePages, isPrimer, referenceTopic } from '../../lib/content';
+import { SITE } from '../../site';
+
+export async function getStaticPaths() {
+  const pages = await getReferencePages();
+  return pages.map((page) => ({ params: { slug: page.id }, props: { page, pages } }));
+}
+
+const { page, pages } = Astro.props;
+const { Content } = await render(page);
+const { title, description, reviewed, tldr, terms, tags } = page.data;
+const url = new URL(`/reference/${page.id}/`, Astro.site).href;
+const primer = isPrimer(page.id);
+const topic = pages.find((p) => p.id === referenceTopic(page.id))!;
+const live = new Set(pages.map((p) => p.id));
+const resolve = async (refs: typeof page.data.related) =>
+  (await getEntries(refs)).filter((e) => live.has(e.id)).map((e) => pages.find((p) => p.id === e.id)!);
+
+// Start here: the pages this one builds on, or its topic's primer.
+const declared = await resolve(page.data.buildsOn);
+const startHere = declared.length > 0 ? declared : primer ? [] : [topic];
+// Go deeper: a primer's own deep dives, then any page that builds on this one.
+const deeper = pages.filter(
+  (p) =>
+    p.id !== page.id &&
+    ((primer && p.id.startsWith(`${page.id}/`)) || p.data.buildsOn.some((b) => b.id === page.id)),
+);
+const related = (await resolve(page.data.related)).filter((p) => !deeper.includes(p) && !startHere.includes(p));
+
+const crumbs = [
+  { name: 'Reference', href: '/reference/' },
+  ...(primer ? [] : [{ name: topic.data.title, href: `/reference/${topic.id}/` }]),
+];
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: title,
+    description,
+    dateModified: reviewed.toISOString(),
+    mainEntityOfPage: url,
+    keywords: tags.join(', ') || undefined,
+    author: { '@type': 'Person', '@id': SITE.author.id, name: SITE.author.name, url: SITE.author.url },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [...crumbs, { name: title, href: `/reference/${page.id}/` }].map((c, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: c.name,
+      item: new URL(c.href, Astro.site).href,
+    })),
+  },
+];
+---
+
+<Base title={title} description={description} type="article" modified={reviewed} jsonLd={jsonLd}>
+  <article class="container">
+    <header>
+      <nav aria-label="Breadcrumb" class="eyebrow">
+        {
+          crumbs.map((c) => (
+            <>
+              <a href={c.href}>{c.name}</a> /{' '}
+            </>
+          ))
+        }
+      </nav>
+      <h1>{title}</h1>
+      <p class="meta">
+        {primer ? 'Primer' : 'Deep dive'} · last reviewed <FormattedDate date={reviewed} />
+      </p>
+      {
+        startHere.length > 0 && (
+          <p class="start">
+            <span class="label">Start here:</span>{' '}
+            {startHere.map((p, i) => (
+              <>
+                {i > 0 && ', '}
+                <a href={`/reference/${p.id}/`}>{p.data.title}</a>
+              </>
+            ))}
+          </p>
+        )
+      }
+    </header>
+
+    <section class="tldr" aria-labelledby="ref-tldr">
+      <h2 id="ref-tldr">TL;DR</h2>
+      <ul>{tldr.map((line) => <li>{line}</li>)}</ul>
+    </section>
+
+    {
+      terms.length > 0 && (
+        <section aria-labelledby="ref-terms">
+          <h2 id="ref-terms">Key terms</h2>
+          <dl class="terms">
+            {terms.map((t) => (
+              <div>
+                <dt>{t.term}</dt>
+                <dd>{t.definition}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )
+    }
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {
+      deeper.length > 0 && (
+        <section class="next" aria-labelledby="ref-deeper">
+          <h2 id="ref-deeper">Go deeper</h2>
+          <ReferenceList pages={deeper} />
+        </section>
+      )
+    }
+    {
+      related.length > 0 && (
+        <section class="next" aria-labelledby="ref-related">
+          <h2 id="ref-related">Related</h2>
+          <ReferenceList pages={related} />
+        </section>
+      )
+    }
+  </article>
+</Base>
+
+<style>
+  .meta {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .start {
+    max-width: var(--measure);
+  }
+  .label {
+    font-weight: 700;
+  }
+  .tldr {
+    max-width: var(--measure);
+    border: 1px solid var(--rule-soft);
+    border-left: 3px solid var(--accent);
+    background: var(--bg-raised);
+    border-radius: var(--radius);
+    padding: var(--space-3) var(--space-4);
+    margin: var(--space-4) 0;
+  }
+  .tldr h2 {
+    margin-top: 0;
+    font-size: 1.1rem;
+  }
+  .tldr ul {
+    margin: 0;
+  }
+  .terms {
+    max-width: var(--measure);
+    display: grid;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-4);
+  }
+  dt {
+    font-weight: 700;
+  }
+  dd {
+    margin: 0;
+  }
+  /* Records and commands are long. Wrap them instead of scrolling, since a
+     scrolling <pre> needs a tabindex for keyboard users, and Markdown can't
+     add one. */
+  .prose :global(pre) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .next {
+    border-top: 1px solid var(--rule-soft);
+    margin-top: var(--space-5);
+  }
+</style>

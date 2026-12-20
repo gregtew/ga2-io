@@ -1,5 +1,5 @@
 import type { APIContext } from 'astro';
-import { getNotes, getProjects, getSecurityEntries } from '../../lib/content';
+import { getNotes, getProjects, getReferencePages, getSecurityEntries } from '../../lib/content';
 
 // The search index: every searchable page as plain text, written to
 // dist/search/index.json at build time. public/search/index.php reads it.
@@ -55,6 +55,18 @@ export async function GET(_context: APIContext) {
       kind: 'Security',
       date: day(e.data.published),
       text: plain(e.body ?? ''),
+    });
+  }
+
+  for (const e of await getReferencePages()) {
+    const terms = e.data.terms.map((t) => `${t.term} ${t.definition}`);
+    docs.push({
+      url: `/reference/${e.id}/`,
+      title: e.data.title,
+      description: e.data.description,
+      kind: 'Reference',
+      date: day(e.data.reviewed),
+      text: plain([...e.data.tags, ...e.data.tldr, ...terms, e.body ?? ''].join(' ')),
     });
   }
 
