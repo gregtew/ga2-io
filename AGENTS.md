@@ -76,9 +76,16 @@ change a page, layout, component, style, image or entry. Don't lower a
 threshold or skip a check to get green.
 
 **GitHub Actions:** pin every action to a full commit SHA with a version comment,
-keep `permissions: contents: read` and `persist-credentials: false`. Every push
-to `main` deploys once CI passes on it and `DEPLOY_ENABLED` is set, so `main` is
-production. Never read, print or change the deploy secrets.
+keep `permissions: contents: read` and `persist-credentials: false`. Never read,
+print or change the deploy secrets.
+
+**Branches:** start every feature branch from `release` and open its PR against
+`release`, never `main`. Merging to `release` deploys nothing. `main` is
+production: every push to it deploys once CI passes and `DEPLOY_ENABLED` is set.
+It takes only a release PR (`release` into `main`), an urgent `hotfix/*`
+branch, or a revert, and CI fails any other PR. Open or merge a PR to `main` only
+when Greg asks for a release, a hotfix or a revert. Merge it with a merge commit,
+never a squash. The steps are in the README under "Releases".
 
 **Dependencies:** ask before adding any npm package. CI fails on a high-severity
 `npm audit` finding, and Renovate handles updates.

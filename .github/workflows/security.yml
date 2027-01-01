@@ -3,7 +3,7 @@ name: Security
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, release]
 
 permissions:
   contents: read
@@ -30,7 +30,7 @@ jobs:
           annotations: true
 
   # Blocks a PR that adds or upgrades to a package with a known high or critical
-  # vulnerability, before it reaches main. npm audit in CI covers what's already there.
+  # vulnerability, before it reaches release. npm audit in CI covers what's already there.
   dependency-review:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest

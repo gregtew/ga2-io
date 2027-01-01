@@ -4,7 +4,7 @@ name: Sync ga2.io entries
 # It never runs on this repository's own events.
 #
 # The caller keeps its entries in a folder that mirrors this repository's layout
-# (by default ga2/src/content/...). This workflow copies that folder onto main,
+# (by default ga2/src/content/...). This workflow copies that folder onto release,
 # pushes it to the branch ga2-sync/<label> and opens or updates one PR for it.
 # It only adds and changes files under src/content/{notes,projects,security}:
 # it never deletes anything, because published URLs are permanent. Reference
@@ -21,7 +21,7 @@ on:
         type: string
         default: ga2
       auto-merge:
-        description: Turn on GitHub auto-merge for the PR (needs required CI checks on main).
+        description: Turn on GitHub auto-merge for the PR (needs required CI checks on release).
         type: boolean
         default: false
     secrets:
@@ -47,7 +47,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: gregtew/ga2-io
-          ref: main
+          ref: release
           path: site
           token: ${{ secrets.GA2_SYNC_TOKEN }}
           persist-credentials: false
@@ -96,7 +96,7 @@ jobs:
           fi
           echo "label=$label" >> "$GITHUB_OUTPUT"
 
-          # Files that already exist on main are edits: list them for the reviewer.
+          # Files that already exist on release are edits: list them for the reviewer.
           (cd "$src" && find src -type f | sort) > /tmp/files
           : > /tmp/edited
           while IFS= read -r f; do
@@ -107,7 +107,7 @@ jobs:
           cd site
           git add -A src/content
           if git diff --cached --quiet; then
-            echo "Entries already match main."
+            echo "Entries already match release."
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -132,7 +132,7 @@ jobs:
           git commit -q -m "Sync entries from $LABEL"
           auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
           echo "::add-mask::$auth"
-          # The branch belongs to this workflow and is rebuilt from main each run.
+          # The branch belongs to this workflow and is rebuilt from release each run.
           git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" \
             push --force -q origin "HEAD:refs/heads/$branch"
 
@@ -145,10 +145,10 @@ jobs:
             echo "Entries synced from $from by the ga2-log skill."
             echo
             echo "**Changed files:**"
-            git diff --name-status main HEAD | sed 's/^/- /'
+            git diff --name-status release HEAD | sed 's/^/- /'
             if [ -s /tmp/edited ]; then
               echo
-              echo "**These files already exist on main.** Check the diff doesn't undo an edit made here:"
+              echo "**These files already exist on release.** Check the diff doesn't undo an edit made here:"
               sed 's/^/- /' /tmp/edited
             fi
           } > /tmp/body.md
@@ -156,11 +156,11 @@ jobs:
           number=$(gh api "repos/gregtew/ga2-io/pulls?state=open&head=gregtew:$branch" --jq '.[0].number // empty')
           if [ -z "$number" ]; then
             number=$(gh api repos/gregtew/ga2-io/pulls \
-              -f title="Sync entries from $LABEL" -f head="$branch" -f base=main \
+              -f title="Sync entries from $LABEL" -f head="$branch" -f base=release \
               -F body=@/tmp/body.md --jq .number)
             echo "Opened PR #$number"
           else
-            gh api -X PATCH "repos/gregtew/ga2-io/pulls/$number" -F body=@/tmp/body.md --silent
+            gh api -X PATCH "repos/gregtew/ga2-io/pulls/$number" -f base=release -F body=@/tmp/body.md --silent
             echo "Updated PR #$number"
           fi
           if [ "$AUTO_MERGE" = "true" ]; then
