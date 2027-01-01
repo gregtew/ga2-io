@@ -14,4 +14,5 @@ public repositories, is at
 what's in bounds and what I promise in return, including an acknowledgment
 within 5 working days.
 
-Only the live site and the `main` branch are supported. There are no releases.
+Only the live site and the `main` branch, which is what the live site runs, are
+supported. There are no versioned releases.

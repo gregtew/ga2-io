@@ -6,7 +6,7 @@ started: 2026-12-11
 stack: [Astro, TypeScript, Markdown, PHP, GitHub Actions]
 repo: https://github.com/gregtew/ga2-io
 featured: true
-updated: 2026-12-20
+updated: 2027-01-01
 ---
 
 ## The problem
@@ -24,6 +24,8 @@ pointing other security people at.
   the rest of the [Mozilla Observatory](https://developer.mozilla.org/en-US/observatory) checklist.
 - **Checked on every change.** CI builds the site, runs axe-core against each page template, and
   holds Lighthouse to a performance budget.
+- **Released in bundles.** Finished work collects on a `release` branch, and merging that branch
+  into `main` ships it all at once.
 - **Portable.** Relative links and plain Markdown, so the whole site could move to another domain
   with 301 redirects in an afternoon.
 - **Self-documenting.** My other projects write their own entries here and send them as pull

@@ -8,7 +8,8 @@ name: Scorecard
 on:
   branch_protection_rule:
   push:
-    branches: [main]
+    # Scorecard only accepts the default branch, which is release.
+    branches: [release]
   schedule:
     - cron: "43 5 * * 1"
 

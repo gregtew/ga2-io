@@ -9,7 +9,9 @@ ga2.io is Greg Tew's site for projects, build notes and security write-ups. It
 is an Astro site in the public repository `gregtew/ga2-io`, built from Markdown
 in `src/content/`. This skill keeps a repository's entries there current:
 one project page per repository, plus notes for the work worth telling someone
-about. Entries reach ga2.io as a PR to `gregtew/ga2-io`, and Greg merges it.
+about. Entries reach ga2.io as a PR to the `release` branch of
+`gregtew/ga2-io`. Greg merges it, and it goes live with the next release, when
+`release` is merged into `main`.
 
 Run it at the end of a task, without being asked, when the task was worth an
 entry (step 2). Don't ask Greg whether to log something: write it, deliver it,
@@ -58,15 +60,17 @@ Skip routine work: dependency bumps, typos, formatting, small refactors,
 config churn. When unsure, update the project page instead of adding a note.
 
 At most one new note per task. If a note from this repository isn't on
-ga2-io's main branch yet and covers the same thread of work, extend that note
-instead of starting another.
+ga2-io's main branch yet (it isn't live) and covers the same
+thread of work, extend that note instead of starting another.
 
 ## 3. Get the current state from ga2-io
 
-The house rules and schema change, so read them from ga2-io each time.
+The house rules and schema change, so read them from ga2-io's `release`
+branch each time: it has everything on `main` plus the entries waiting for the
+next release.
 
 ```sh
-base=https://raw.githubusercontent.com/gregtew/ga2-io/main
+base=https://raw.githubusercontent.com/gregtew/ga2-io/release
 curl -fsSL "$base/src/content.config.ts"                  # front matter schema
 curl -fsSL "$base/.claude/skills/write-entry/SKILL.md"     # format, voice and checks
 curl -fsSL "$base/.claude/skills/unslop/SKILL.md"          # prose rules
@@ -75,14 +79,14 @@ curl -fsSL "$base/.claude/skills/unslop/SKILL.md"          # prose rules
 List what already exists, to find this repository's entries and reuse tags:
 
 ```sh
-gh api repos/gregtew/ga2-io/contents/src/content/notes --jq '.[].name'
-gh api repos/gregtew/ga2-io/contents/src/content/projects --jq '.[].name'
+gh api 'repos/gregtew/ga2-io/contents/src/content/notes?ref=release' --jq '.[].name'
+gh api 'repos/gregtew/ga2-io/contents/src/content/projects?ref=release' --jq '.[].name'
 ```
 
-(Without `gh`, use `curl -fsSL https://api.github.com/repos/gregtew/ga2-io/contents/src/content/notes`,
+(Without `gh`, use `curl -fsSL https://api.github.com/repos/gregtew/ga2-io/contents/src/content/notes?ref=release`,
 or the GitHub MCP server's file tools.)
 
-Before you edit an entry that exists on ga2-io main, copy main's version over
+Before you edit an entry that exists on ga2-io's `release`, copy that version over
 the one in `ga2/` first. Greg sometimes edits entries on the site directly, and
 the sync would undo those edits otherwise.
 
@@ -182,22 +186,22 @@ Then send it to ga2-io the first way that works:
 1. **A direct PR**, when this session can write to `gregtew/ga2-io` (the
    GitHub MCP server, `gh` signed in as Greg, a local clone, or ga2-io attached
    to a cloud session). Use the branch `ga2-sync/<label>`:
-   - If it exists, start from it. Otherwise start from `main`.
+   - If it exists, start from it. Otherwise start from `release`.
    - Copy every file under `ga2/src/content/` to the same path under
      `src/content/`. Don't touch anything else, and never delete. Only
      `notes/`, `projects/` and `security/` can be synced: CI fails a sync PR
      that changes anything else.
    - Commit with the subject `Sync entries from <label>`, push, and open a PR
-     against `main` titled the same, or update the open one. Say in the body
-     which repository the entries came from (for a private one, just the
-     label).
+     against `release`, never `main`, titled the same, or update the open
+     one. Say in the body which repository the entries came from (for a private
+     one, just the label).
 2. **The sync workflow**, when this repository has
    `.github/workflows/ga2-sync.yml`. It opens or updates the same PR when
    `ga2/` changes on `main`, so after the work merges there's nothing to do.
 3. **Neither:** the entries wait in `ga2/`. Tell Greg they're ready and that
    the workflow (step 7) would send them.
 
-The workflow rebuilds `ga2-sync/<label>` from main plus `ga2/` each time,
+The workflow rebuilds `ga2-sync/<label>` from `release` plus `ga2/` each time,
 which is why `ga2/` has to hold every change, including ones made directly.
 
 ## 7. Set up a repository
@@ -209,7 +213,7 @@ Do this once per repository, in the same branch as the current work.
 2. Create `ga2/ga2.json` (step 1). Base `project` on the repository name, and
    check it isn't taken by another project on ga2-io. If ga2-io already has a
    project page for this repository (its `repo` matches, or its title does),
-   use that file name and copy its page and notes into `ga2/` from main.
+   use that file name and copy its page and notes into `ga2/` from `release`.
 3. Add the snippet from
    `https://raw.githubusercontent.com/gregtew/ga2-io/main/.claude/skills/ga2-log/templates/CLAUDE-snippet.md`
    to the repository's `CLAUDE.md` (or `AGENTS.md` if that is what it uses).

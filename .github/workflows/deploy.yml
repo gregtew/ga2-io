@@ -1,6 +1,7 @@
 name: Deploy
 
-# CI calls this after every check passes on a push to main (the deploy job in
+# Merging the release branch into main ships everything collected on it. CI
+# calls this after every check passes on that push to main (the deploy job in
 # ci.yml), so a broken merge never ships and only the tested commit deploys.
 # A manual run from the Actions tab deploys right away, without waiting for CI;
 # the production environment only accepts main.

@@ -89,16 +89,56 @@ One-time setup:
 The workflow only adds or changes files under `src/content/notes`, `projects`
 and `security`, refuses links and other file types, and never deletes. A token
 pushes as you, so CI runs on these PRs like any other. Auto-merge is off; it
-can be turned on with `auto-merge: true` in the caller, but only once `main`
+can be turned on with `auto-merge: true` in the caller, but only once `release`
 requires CI to pass, or GitHub merges straight away.
+
+## Releases
+
+Work reaches production in bundles. Two branches are permanent:
+
+| Branch | What it holds | Deploys |
+| --- | --- | --- |
+| `release` (default) | Finished work waiting for the next release | No |
+| `main` | What is live on ga2.io | Yes, once CI passes |
+
+1. **Build.** Branch from `release` and open a PR back to `release`. Renovate
+   and `ga2-sync` PRs go there too. Merging one deploys nothing.
+2. **Release.** Open a PR from `release` into `main`
+   ([compare them](https://github.com/gregtew/ga2-io/compare/main...release)).
+   Its commits are the contents of the bundle. To look at it first, in PowerShell:
+
+   ```powershell
+   git fetch origin; git switch release; git pull
+   npm ci; npm run build
+   php -S localhost:8000 -t dist
+   ```
+
+3. **Ship.** Merge that PR with **Create a merge commit**. CI runs on `main`,
+   then the bundle deploys. Don't squash or rebase it: `main` would get new
+   commits that `release` doesn't have, and the next release PR would list the
+   old work again and could conflict. Don't delete `release` either.
+
+**Urgent fix:** branch `hotfix/<name>` from `main` and open a PR to `main`. It
+ships alone, without the work waiting on `release`. Then open a PR from `main`
+into `release` and merge it with a merge commit, so the next release keeps the fix.
+
+**Undo a release:** use the Revert button on the merged release PR and merge the
+PR it opens to `main`. Then merge `main` into `release`, as for a hotfix. To ship
+the work again later, revert the revert on `release` first, because git treats
+the original commits as already merged.
+
+CI fails a PR to `main` from any branch but `release`, `hotfix/*` and GitHub's
+`revert-<number>-*` (the first step of
+`build-and-check`). If a PR has the wrong base, change it to `release`, then
+close and reopen the PR so the checks run again.
 
 ## Deploy
 
 Hosting is DreamHost shared hosting (already in the bundle). `public/.htaccess` carries
 the security headers, HTTPS and www redirects, and caching rules.
 
-`.github/workflows/deploy.yml` rsyncs `dist/` over SSH after CI passes on a push to `main`
-(or when run by hand from the Actions tab), once set up:
+`.github/workflows/deploy.yml` rsyncs `dist/` over SSH after CI passes on a push to `main`,
+which is how a release ships (or when run by hand from the Actions tab), once set up:
 
 1. In DreamHost, create an SSH user that owns only the ga2.io web directory.
 2. Generate a key just for this: `ssh-keygen -t ed25519 -f ga2-deploy -C ga2-deploy`,
@@ -112,7 +152,7 @@ headers policy); content and URLs stay the same.
 
 ## Quality checks
 
-CI runs these on every PR and push to `main`, after the build. All of them read
+CI runs these on every PR and push to `release` or `main`, after the build. All of them read
 the built `dist/`, so run `npm run build` first.
 
 | Check | Command | What it catches |
@@ -136,7 +176,7 @@ follows when it changes a page, a layout or content.
 
 ## Security checks
 
-Every PR and push to `main` runs these, besides the build, accessibility and
+Every PR and push to `release` or `main` runs these, besides the build, accessibility and
 CSP checks in `ci.yml`:
 
 | Check | Workflow | What it catches |
@@ -145,7 +185,7 @@ CSP checks in `ci.yml`:
 | Dependency review | `security.yml` (PRs only) | A PR that adds a package with a known high or critical vulnerability |
 | zizmor | `security.yml` | Insecure workflows: template injection, leaked credentials, unpinned actions, broad permissions |
 | CodeQL | `codeql.yml` (also weekly) | Security bugs in the TypeScript, scripts and workflows (CodeQL can't read PHP) |
-| OpenSSF Scorecard | `scorecard.yml` (main and weekly) | Weak supply-chain practices; the score is public on scorecard.dev |
+| OpenSSF Scorecard | `scorecard.yml` (`release` and weekly) | Weak supply-chain practices; the score is public on scorecard.dev |
 
 Findings from CodeQL and Scorecard appear in the repository's Security tab,
 under Code scanning. To run zizmor locally in PowerShell:
@@ -270,13 +310,15 @@ The build refuses a private key.
 - [ ] Calendar reminder to extend the key before it expires in two years
       (`gpg --quick-set-expire <fingerprint> 2y`), then re-export.
 
-### 5. GitHub (pushing to `main` deploys to production)
+### 5. GitHub (merging to `main` deploys to production)
 
 The workflows in `.github/workflows` do the checking (see "Security checks"
 above). These settings make the checks count.
 
-- [ ] A branch ruleset on `main` (Settings, Rules, Rulesets, New branch
-      ruleset; target the default branch). Turn on "Restrict deletions",
+- [ ] Make `release` the default branch (Settings, General, Default branch), so
+      new PRs, Renovate and Scorecard use it.
+- [ ] A branch ruleset on `main` and `release` (Settings, Rules, Rulesets, New branch
+      ruleset; target the default branch and `main`). Turn on "Restrict deletions",
       "Block force pushes", "Require a pull request before merging" with 0
       required approvals (a solo owner can't approve their own PRs), and
       "Require status checks to pass" with `build-and-check`, `zizmor`,
